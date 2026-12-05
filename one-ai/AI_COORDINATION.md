@@ -1,0 +1,45 @@
+# ONE AI — Shared AI Coordination
+
+## Goal
+Build ONE AI: EARTH as a serious, original, zero-budget-first open-world game and an independently extensible AI platform.
+
+## Shared source of truth
+- Repository: ravigurnani91-alt/double-check-site
+- Project instructions: one-ai/CLAUDE.md
+- Coordination issue: #1
+- All implementation changes must use feature branches and pull requests. Preserve unrelated website files.
+
+## Agent responsibilities
+- ChatGPT: architecture, task definition, independent review, integration decisions.
+- Claude Code: implementation, tests, technical investigation and pull requests when its GitHub runtime is authorised.
+- Microsoft Agent Framework: evaluate as an open-source orchestration layer for specialist agents; do not introduce Azure-hosted services or paid endpoints.
+- Local models (e.g. Phi): evaluate only where compatible with the user's Windows 11 PC and actual GPU/VRAM; do not assume hardware capability.
+- GitHub: shared source of truth, issue/task queue, code review and CI.
+
+## Non-negotiable constraints
+1. ₹0 software/service/API/hosting spend unless the user explicitly approves it.
+2. No secrets, API keys, OAuth tokens, or access tokens in source code, issues, logs, or chat.
+3. Never make model/API calls in CI unless an approved budget and explicit authorisation exist.
+4. Workload Identity Federation authentication success does not imply inference is free.
+5. Do not claim two agents are connected until an end-to-end authorised run is demonstrated.
+6. No paid Azure dependency. Prefer local execution and open-source components.
+7. Do not add Apple App Attest integration unless an iOS app with confirmed Team ID and Bundle IDs is actually being built.
+
+## Integration status (verified / not yet verified)
+- GitHub repository access from ChatGPT: connected.
+- Anthropic GitHub OIDC → Workload Identity token exchange: verified by workflow run #47518834243; auth-only, no Claude inference call.
+- Claude Code GitHub Action execution: not yet verified. Existing workflow expects CLAUDE_CODE_OAUTH_TOKEN; WIF is not automatically wired into that action.
+- Microsoft Agent Framework runtime: not yet installed or connected.
+- Local Phi model: not yet installed or benchmarked.
+- ChatGPT ↔ Claude ↔ Microsoft live agent messaging: not yet implemented.
+
+## Safe next implementation sequence
+1. Verify the auth-only WIF workflow and make it manual-only or remove it after verification.
+2. Research whether the current Claude Code Action supports Anthropic WIF/custom token exchange. Do not assume it does.
+3. If unsupported, keep Claude's GitHub App/OAuth path separate and only enable it with the user's explicit consent and a cost-safe authentication choice.
+4. Add a Microsoft Agent Framework proof-of-concept only after checking local prerequisites; use local/mock agents first, with network inference disabled.
+5. Demonstrate a complete, no-charge local orchestration test before claiming agents are connected.
+6. Build the ONE AI: EARTH vertical slice only after the execution environment and toolchain are verified.
+
+## Reporting format
+For every integration, report: status (verified / blocked / not started), exact evidence, required user authorisation, and any possible cost. Never report planned work as completed.
