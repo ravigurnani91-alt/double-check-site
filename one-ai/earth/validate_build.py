@@ -32,7 +32,7 @@ for required in ["THREE.WebGLRenderer", "function updatePlayer", "function updat
                  "missionComplete", "Bluebird Café"]:
     assert required in html, f"Missing game system or mission marker: {required}"
 
-match = re.search(r'<script\\s+type=["\\']module["\\']\\s*>(.*?)</script>', html, re.S)
+match = re.search(r"""<script\s+type=["']module["']\s*>(.*?)</script>""", html, re.S)
 assert match, "Could not extract the module script"
 with tempfile.NamedTemporaryFile("w", suffix=".mjs", encoding="utf-8") as tmp:
     tmp.write(match.group(1))
