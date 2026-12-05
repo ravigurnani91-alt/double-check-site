@@ -22,4 +22,4 @@ The game is in early Godot 4 prototype/blockout stage. This website is a project
 Every asset must have a recorded source URL, creator, licence, attribution requirement, modification status and redistribution permission before it is committed. Do not assume that free download means public redistribution is allowed. Keep source archives and licence files together.
 
 ## Website
-The project page is at https://doublecheck.blog/one-ai/ (subject to GitHub Pages/custom-domain deployment configuration).
+The project page is currently published at https://ravigurnani91-alt.github.io/double-check-site/one-ai/. A separate custom subdomain can be connected later without changing the main Double Check website.
