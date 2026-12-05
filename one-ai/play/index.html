@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ONE AI: EARTH — Playable Build</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#071018;color:#fff;font-family:Arial,sans-serif}header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#0c1924}header strong{letter-spacing:2px}button{background:#00d879;color:#042016;border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:pointer}#wrap{max-width:1100px;margin:16px auto;padding:0 12px}canvas{width:100%;display:block;background:#243b34;border:1px solid #45616d;border-radius:12px;touch-action:none}p{color:#bdcbd4;text-align:center;font-size:14px}.hud{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px;color:#c9e5df;font-size:13px}</style></head><body>
+<header><strong>ONE AI: EARTH</strong><button onclick="location.href='../'">← BACK</button></header><div id="wrap"><div class="hud"><span>WASD / ARROWS: MOVE</span><span>SPACE: BOOST</span><span>EXPLORE THE CITY</span><span id="score">DISTANCE 0</span></div><canvas id="game" width="1100" height="650"></canvas><p>First playable browser build · Drive around the district and explore.</p></div>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d'),keys={};let px=550,py=325,a=0,dist=0,speed=0,boost=0;
+onkeydown=e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()};onkeyup=e=>keys[e.key.toLowerCase()]=false;
+const buildings=[];for(let row=0;row<5;row++)for(let col=0;col<8;col++){let bx=35+col*145,by=25+row*125;if((col+row)%3!==0)buildings.push({x:bx,y:by,w:75+(col%2)*20,h:55+(row%2)*18,hue:190+(col*19+row*13)%55})}
+function draw(){x.clearRect(0,0,1100,650);x.fillStyle='#315343';x.fillRect(0,0,1100,650);
+x.fillStyle='#343d43';for(let xx=0;xx<1100;xx+=290)x.fillRect(xx,0,70,650);for(let yy=0;yy<650;yy+=250)x.fillRect(0,yy,1100,58);
+x.strokeStyle='#d4c28a';x.lineWidth=3;x.setLineDash([18,18]);for(let xx=35;xx<1100;xx+=290){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,650);x.stroke()}for(let yy=29;yy<650;yy+=250){x.beginPath();x.moveTo(0,yy);x.lineTo(1100,yy);x.stroke()}x.setLineDash([]);
+for(const b of buildings){x.fillStyle='hsl('+b.hue+' 22% 48%)';x.fillRect(b.x,b.y,b.w,b.h);x.fillStyle='#24333b';x.fillRect(b.x+8,b.y+8,b.w-16,b.h-16);x.fillStyle='#f4d99b';for(let wy=b.y+12;wy<b.y+b.h-8;wy+=20)for(let wx=b.x+12;wx<b.x+b.w-8;wx+=20)x.fillRect(wx,wy,7,8);x.fillStyle='#18252a';x.fillRect(b.x-3,b.y+b.h-3,b.w+6,6)}
+// trees and park details
+for(let i=0;i<42;i++){let tx=(i*173+80)%1100,ty=(i*97+40)%650;if(tx%290>72&&ty%250>60){x.fillStyle='#1a3029';x.beginPath();x.arc(tx,ty,12,0,7);x.fill();x.fillStyle='#527b4d';x.beginPath();x.arc(tx-3,ty-4,9,0,7);x.fill()}}
+for(let i=0;i<10;i++){let cx=(i*137+180)%1100,cy=(i*83+110)%650;x.fillStyle='#d5d9d7';x.fillRect(cx-10,cy-18,20,8);x.fillStyle='#1a2933';x.fillRect(cx-8,cy-16,16,5)}
+// player car
+x.save();x.translate(px,py);x.rotate(a);x.fillStyle='#111820';x.fillRect(-22,-13,44,26);x.fillStyle='#e74431';x.fillRect(-19,-11,38,22);x.fillStyle='#9ec4cd';x.fillRect(-8,-9,17,18);x.fillStyle='#ffe7a2';x.fillRect(15,-8,4,5);x.fillRect(15,3,4,5);x.restore();
+x.fillStyle='#fff';x.font='bold 14px Arial';x.fillText('YOU',px-15,py-24);
+x.fillStyle='#071018cc';x.fillRect(15,15,210,48);x.fillStyle='#fff';x.font='bold 15px Arial';x.fillText('CITY DISTRICT · FREE ROAM',28,44);
+requestAnimationFrame(draw)}
+function update(){let turn=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0);a+=turn*.045;let accel=(keys.w||keys.arrowup?0.16:0)-(keys.s||keys.arrowdown?0.12:0);speed=Math.max(-2.2,Math.min(keys[' ']?6:4.2,speed+accel));speed*=.985;px+=Math.sin(a)*speed;py-=Math.cos(a)*speed;if(px<15)px=1085;if(px>1085)px=15;if(py<15)py=635;if(py>635)py=15;dist+=Math.abs(speed)*.02;document.getElementById('score').textContent='DISTANCE '+Math.floor(dist);requestAnimationFrame(update)}draw();update();
+</script></body></html>
