@@ -29,15 +29,15 @@ Build ONE AI: EARTH as a serious, original, zero-budget-first open-world game an
 - GitHub repository access from ChatGPT: connected.
 - Anthropic GitHub OIDC → Workload Identity token exchange: verified by workflow run #47518834243; auth-only, no Claude inference call.
 - Claude Code GitHub Action execution: not yet verified. Existing workflow expects CLAUDE_CODE_OAUTH_TOKEN; WIF is not automatically wired into that action.
-- Microsoft Agent Framework runtime: not yet installed or connected.
+- Microsoft Agent Framework: selected; offline handoff contract smoke test and CI check committed. Framework package/runtime is not yet installed or tested on the user's PC.
 - Local Phi model: not yet installed or benchmarked.
 - ChatGPT ↔ Claude ↔ Microsoft live agent messaging: not yet implemented.
 
 ## Safe next implementation sequence
-1. Verify the auth-only WIF workflow and make it manual-only or remove it after verification.
-2. Research whether the current Claude Code Action supports Anthropic WIF/custom token exchange. Do not assume it does.
-3. If unsupported, keep Claude's GitHub App/OAuth path separate and only enable it with the user's explicit consent and a cost-safe authentication choice.
-4. Add a Microsoft Agent Framework proof-of-concept only after checking local prerequisites; use local/mock agents first, with network inference disabled.
+1. Auth-only WIF test passed; workflow is now manual-only (`workflow_dispatch`) to prevent unnecessary exchanges.
+2. Official Anthropic setup docs confirm the Claude Code Action supports WIF inputs; repository workflow already contains them. Run it only after explicit approval of possible inference charges.
+3. Keep Claude's `@claude` trigger gated; do not invoke model inference under the ₹0 constraint without explicit approval.
+4. Offline handoff smoke test is committed under `one-ai/orchestration/`; it uses only Python standard library. Next: check Windows Python 3.11+ and install/test Microsoft Agent Framework core locally without a hosted model.
 5. Demonstrate a complete, no-charge local orchestration test before claiming agents are connected.
 6. Build the ONE AI: EARTH vertical slice only after the execution environment and toolchain are verified.
 
