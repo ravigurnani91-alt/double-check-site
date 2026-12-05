@@ -29,9 +29,9 @@ Build ONE AI: EARTH as a serious, original, zero-budget-first open-world game an
 - GitHub repository access from ChatGPT: connected.
 - Anthropic GitHub OIDC → Workload Identity token exchange: verified by workflow run #47518834243; auth-only, no Claude inference call.
 - Claude Code GitHub Action execution: not yet verified. Existing workflow expects CLAUDE_CODE_OAUTH_TOKEN; WIF is not automatically wired into that action.
-- Microsoft Agent Framework: selected; offline handoff contract smoke test and CI check committed. Framework package/runtime is not yet installed or tested on the user's PC.
+- Microsoft Agent Framework: selected; offline handoff contract smoke test passed in GitHub Actions run #47519471153. The actual framework package/runtime is not yet installed or tested on the user's PC.
 - Local Phi model: not yet installed or benchmarked.
-- ChatGPT ↔ Claude ↔ Microsoft live agent messaging: not yet implemented.
+- ChatGPT ↔ Claude ↔ Microsoft live agent messaging: not yet implemented. Claude workflow was not invoked; the coordination issue comment did not trigger an inference run.
 
 ## Safe next implementation sequence
 1. Auth-only WIF test passed; workflow is now manual-only (`workflow_dispatch`) to prevent unnecessary exchanges.
