@@ -1,0 +1,22 @@
+name: ONE AI offline coordination check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "one-ai/orchestration/**"
+      - ".github/workflows/one-ai-coordination.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-handoff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify deterministic agent handoffs (no model calls)
+        run: python one-ai/orchestration/offline_handoff_smoke_test.py
