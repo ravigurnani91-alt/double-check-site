@@ -89,9 +89,9 @@ for(let i=-2;i<=2;i++){
 // Crosswalks at the central junctions.
 for(const c of [-54,0,54])for(const sign of [-1,1])for(let k=-4;k<=4;k++){box(world,c+sign*11,-.12,k*1.35,.55,.05,.8,white,false,false);box(world,k*1.35,-.12,c+sign*11,.8,.05,.55,white,false,false)}
 // Sidewalks and block parcels.
-for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
- const cx=gx*54,cz=gz*54;
- if(Math.abs(cx)<1&&Math.abs(cz)<1)continue;
+for(let gx=-2;gx<=1;gx++)for(let gz=-2;gz<=1;gz++){
+ const cx=gx*54+27,cz=gz*54+27;
+ if(gx===1&&gz===-1)continue;
  // pedestrian plaza strips inside each block
  box(world,cx,-.2,cz,34,.22,34,sidewalk,false,true);
  // irregular small planter beds and street furniture
@@ -116,7 +116,7 @@ function makeBuilding(x,z,w,d,h,colorIndex,variant){
   const wx=-w/2+1.35+c*(w-2.7)/Math.max(1,cols-1),wy=1.75+f*3.05;
   if(wy>h-1)continue;
   box(g,wx,wy,d/2+.025,1.12,1.75,.09,windowMats[(colorIndex+c+f)%3],false,true);
-  box(g,wx-.62,wy,. d/2+.1,.10,2,.16,white,false,false);
+  box(g,wx-.62,wy,d/2+.1,.10,2,.16,white,false,false);
   box(g,wx+.62,wy,d/2+.1,.10,2,.16,white,false,false);
   box(g,wx,wy+.93,d/2+.1,1.32,.12,.16,white,false,false);
   if(rand()>.55)box(g,wx,wy-.99,d/2+.28,1.35,.12,.65,metal,false,false);
@@ -159,8 +159,8 @@ function makeCar(color=0xb92e28){const root=group(scene);const body=mat(color,.3
  for(const x of [-.78,.78]){box(root,x,.92,2.14,.38,.23,.08,lampMat);box(root,x,.9,-2.14,.35,.2,.08,mat(0x8e2522));for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,18),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.12,.48,z);wheel.castShadow=true;root.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.27,12),rim);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);root.add(hub)}}
  box(root,0,1.86,-.25,1.45,.08,2.05,body);
  return root}
-const car=makeCar();car.position.set(-15,0,13);car.rotation.y=Math.PI/2;
-const player=group(scene,-19,0,10);
+const car=makeCar();car.position.set(-5,0,0);car.rotation.y=Math.PI/2;
+const player=group(scene,-7,0,-5);
 const skin=mat(0xb97e5b),shirt=mat(0x314e69),pants=mat(0x26303a),shoe=mat(0x161d22),hair=mat(0x28211e);
 const torso=box(player,0,1.3,0,.72,.9,.42,shirt);const head=sphere(player,0,2.02,0,.27,skin,1.12);sphere(player,0,2.23,-.04,.25,hair,.5);
 const armL=box(player,-.48,1.28,0,.2,.78,.22,shirt),armR=box(player,.48,1.28,0,.2,.78,.22,shirt);
@@ -190,7 +190,7 @@ $('play').onclick=()=>{started=true;$('start').style.opacity='0';setTimeout(()=>
 $('continue').onclick=()=>{$('missiondone').style.display='none';toast('Explore freely. The city is open.')};
 function pressed(...names){return names.some(n=>keys[n]||touch[n])}
 const tmp=new THREE.Vector3(),camTarget=new THREE.Vector3();
-function blocked(x,z,r=1.2){if(Math.abs(x)>128||Math.abs(z)>128)return true;for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){let cx=gx*54,cz=gz*54;if(Math.abs(x-cx)<18-r&&Math.abs(z-cz)<18-r&&!(Math.abs(x)<9&&Math.abs(z)<9))return true}return false}
+function blocked(x,z,r=1.2){if(Math.abs(x)>128||Math.abs(z)>128)return true;for(let gx=-2;gx<=1;gx++)for(let gz=-2;gz<=1;gz++){let cx=gx*54+27,cz=gz*54+27;if(gx===1&&gz===-1)continue;if(Math.abs(x-cx)<18-r&&Math.abs(z-cz)<18-r)return true}return false}
 function updatePlayer(dt){const f=(pressed('forward','w','arrowup')?1:0)-(pressed('back','s','arrowdown')?1:0),s=(pressed('right','d','arrowright')?1:0)-(pressed('left','a','arrowleft')?1:0);const speed=pressed('shift','run')?9:5.2;const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));tmp.copy(forward).multiplyScalar(f).addScaledVector(right,s);if(tmp.lengthSq()>0){tmp.normalize();playerYaw=Math.atan2(tmp.x,tmp.z);const nx=player.position.x+tmp.x*speed*dt,nz=player.position.z+tmp.z*speed*dt;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;const swing=Math.sin(performance.now()*.012)*.45*(pressed('shift','run')?1.4:1);legL.rotation.x=swing;legR.rotation.x=-swing;armL.rotation.x=-swing*.75;armR.rotation.x=swing*.75;torso.position.y=1.3+Math.abs(swing)*.035}else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}player.rotation.y=playerYaw;$('speed').textContent=pressed('shift','run')&&tmp.lengthSq()>0?'RUN':'0';$('speedUnit').textContent='KM/H · ON FOOT'}
 function updateCar(dt){const accel=pressed('forward','w','arrowup')?1:pressed('back','s','arrowdown')?-.65:0;carSpeed+=accel*18*dt;carSpeed*=Math.pow(.985,dt*60);carSpeed=Math.max(-8,Math.min(34,carSpeed));const steer=(pressed('left','a','arrowleft')?1:0)-(pressed('right','d','arrowright')?1:0);carYaw+=steer*dt*(1.7+Math.abs(carSpeed)*.035)*Math.sign(carSpeed||1);const nx=car.position.x+Math.sin(carYaw)*carSpeed*dt,nz=car.position.z+Math.cos(carYaw)*carSpeed*dt;if(!blocked(nx,nz,2)){car.position.x=nx;car.position.z=nz}else{carSpeed*=-.22}car.rotation.y=carYaw;const km=Math.round(Math.abs(carSpeed)*3.6);$('speed').textContent=km;$('speedUnit').textContent='KM/H · '+(carSpeed<-.2?'REVERSE':'DRIVE');player.position.copy(car.position);player.position.y=-10}
 function updateNPCs(dt,t){for(const n of npcData){const dx=n.goalX-n.g.position.x,dz=n.goalZ-n.g.position.z,dist=Math.hypot(dx,dz);if(dist<1.2||blocked(n.goalX,n.goalZ,1)){n.goalX=n.baseX+(rand()-.5)*22;n.goalZ=n.baseZ+(rand()-.5)*22}else{n.g.position.x+=dx/dist*dt*n.rate;n.g.position.z+=dz/dist*dt*n.rate;n.g.rotation.y=Math.atan2(dx,dz)}const swing=Math.sin(t*4+n.phase)*.22;n.l.rotation.x=swing;n.r.rotation.x=-swing;n.a.rotation.x=-swing*.7;n.b.rotation.x=swing*.7}}
