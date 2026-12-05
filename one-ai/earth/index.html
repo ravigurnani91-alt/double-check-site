@@ -76,8 +76,8 @@ const roofMats=[mat(0x77766d),mat(0x9b8e7b),mat(0x565f60)];
 const world=group(scene);
 const citySize=270,roadW=18,block=54,roadCenters=[-108,-54,0,54,108];
 const ground=box(world,0,-.8,0,citySize,.9,citySize,mat(0x777f70),false,true);
-function road(x,z,w,d){const m=box(world,x,-.27,z,w,.18,d,asphalt,false,true);return m}
-function line(x,z,w,d,material=white){box(world,x,-.165,z,w,.035,d,material,false,false)}
+function road(x,z,w,d){const m=box(world,x,-.09,z,w,.18,d,asphalt,false,true);return m}
+function line(x,z,w,d,material=white){box(world,x,.02,z,w,.035,d,material,false,false)}
 // Main connected street grid, curbs, broken lane markings and crossings.
 for(let i=-2;i<=2;i++){
  const c=i*54;road(c,0,roadW,citySize);road(0,c,citySize,roadW);
@@ -87,13 +87,13 @@ for(let i=-2;i<=2;i++){
  for(let p=-1;p<=1;p++){line(c+p*5.3,-116,.16,4,yellow);line(-116,c+p*5.3,4,.16,yellow)}
 }
 // Crosswalks at the central junctions.
-for(const c of [-54,0,54])for(const sign of [-1,1])for(let k=-4;k<=4;k++){box(world,c+sign*11,-.12,k*1.35,.55,.05,.8,white,false,false);box(world,k*1.35,-.12,c+sign*11,.8,.05,.55,white,false,false)}
+for(const c of [-54,0,54])for(const sign of [-1,1])for(let k=-4;k<=4;k++){box(world,c+sign*11,.025,k*1.35,.55,.05,.8,white,false,false);box(world,k*1.35,.025,c+sign*11,.8,.05,.55,white,false,false)}
 // Sidewalks and block parcels.
 for(let gx=-2;gx<=1;gx++)for(let gz=-2;gz<=1;gz++){
  const cx=gx*54+27,cz=gz*54+27;
  if(gx===0&&gz===-1)continue;
  // pedestrian plaza strips inside each block
- box(world,cx,-.2,cz,34,.22,34,sidewalk,false,true);
+ box(world,cx,-.09,cz,34,.18,34,sidewalk,false,true);
  // irregular small planter beds and street furniture
  for(let k=0;k<4;k++){const px=cx+(k%2?1:-1)*(11+rand()*4),pz=cz+(k<2?-1:1)*(11+rand()*4);makeTree(px,pz,.72+rand()*.45)}
  for(let k=0;k<2;k++){const px=cx+(rand()-.5)*22,pz=cz+(rand()-.5)*22;makeBench(px,pz)}
