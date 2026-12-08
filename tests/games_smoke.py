@@ -44,5 +44,24 @@ with sync_playwright() as p:
         pg.click('#again'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack restart',s['score']==0 and not s['over'],s)
         pg.keyboard.press('Space'); check(f'{vn} stack keyboard drop',pg.evaluate('window.__ts.state')['score']==1)
         pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 4 other games',pg.locator('.dc-global a[href^="/games/"]').count()==4)
+    # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
+    import json as J
+    posts=[]
+    def mk(on):
+        c=b.new_context(viewport={'width':390,'height':844}); pg=c.new_page(); reqs=[]
+        if on:
+            pg.route('**/leaderboard-config.js',lambda r:r.fulfill(content_type='application/javascript',body='window.DC_CONFIG={supabaseUrl:"https://mock.supabase.co",anonKey:"anon"};'))
+        def h(r):
+            reqs.append(r.request.method)
+            if r.request.method=='POST': posts.append(J.loads(r.request.post_data))
+            r.fulfill(status=201 if r.request.method=='POST' else 200,content_type='application/json',body='[{"nickname":"Ace","score":9}]' if r.request.method=='GET' else '')
+        pg.route('https://mock.supabase.co/**',h); return pg,reqs
+    pg,reqs=mk(False); pg.goto(B+'/games/tower-stack/?test=1'); check('board hidden and no network when not configured',pg.is_hidden('#board') and not reqs,reqs)
+    pg,reqs=mk(True); pg.goto(B+'/games/tower-stack/?test=1'); pg.wait_for_timeout(300)
+    check('board visible and lists top scores when configured',pg.is_visible('#board') and 'Ace' in pg.inner_text('#board'))
+    pg.fill('#nick','x'); pg.click('#board .save'); check('bad nickname rejected',('Nickname:' in pg.inner_text('#board .msg')))
+    pg.fill('#nick','Player One'); pg.click('#board .save')
+    pg.evaluate('window.__ts.setX(85)'); pg.click('#drop'); pg.evaluate('window.__ts.setX(0)'); pg.click('#drop'); pg.evaluate('window.__ts.setX(300)'); pg.click('#drop'); pg.wait_for_timeout(400)
+    check('score posted after game over',len(posts)==1 and posts[0]['game']=='tower-stack' and posts[0]['score']==2 and posts[0]['nickname']=='Player One' and 'player_id' in posts[0],posts)
     b.close()
 print('FAILED: '+', '.join(fails) if fails else 'ALL PASSED'); sys.exit(1 if fails else 0)

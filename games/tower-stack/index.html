@@ -22,6 +22,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}#status{min-heigh
 <canvas id="c" width="360" height="520" aria-label="Tower Stack game area. Tap or press Space to drop the block."></canvas>
 <div class="act"><button id="drop" type="button">DROP</button><button id="again" type="button">Restart</button></div>
 <div id="status" role="status" aria-live="polite">Tap DROP or press Space to start.</div>
+<div id="board" hidden style="margin-top:12px"><h2 style="font-size:18px;margin:0 0 6px">Global top 10</h2><label class="small" for="nick">Pick a public nickname (3-16 letters/numbers). Never use your real name.</label><div class="act"><input id="nick" maxlength="16" autocomplete="off" style="flex:1;min-height:44px;border-radius:10px;border:1px solid #40516c;background:#16233a;color:#fff;padding:0 10px"><button class="save" type="button" style="flex:0 0 90px;min-height:44px">Save</button></div><p class="small msg"></p><ol class="small"></ol></div>
 <p class="small" id="mission"></p><p class="small" id="ach"></p>
 <p class="small">Keyboard: Space or Enter to drop, R to restart.</p>
 </section>
@@ -52,7 +53,7 @@ function drop(){if(over||!run)return;begin();var p=blocks[blocks.length-1],d=cur
  blocks.push(nb);score++;if(score>st.best){st.best=score}
  if(score>=target&&!st['m-'+today]){st['m-'+today]=1;$('status').textContent='Daily mission complete! 🎉'}
  ACH.forEach(function(a){if(!st.ach[a[0]]&&a[2]({score:score,maxCombo:maxCombo}))st.ach[a[0]]=1});save();newBlock();ui()}
-function finish(){over=true;run=false;save();$('status').textContent='Game over: '+score+' floors. Best '+st.best+'. Tap Restart to try again.';ui()}
+function finish(){over=true;run=false;save();if(window.DCBoard&&score>=1)DCBoard.submit("tower-stack",score).then(function(){var b=document.getElementById("board");if(b)b.dispatchEvent(new Event("refresh"))});$('status').textContent='Game over: '+score+' floors. Best '+st.best+'. Tap Restart to try again.';ui()}
 function draw(){x.clearRect(0,0,W,H);var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1424');g.addColorStop(1,'#1b2f4f');x.fillStyle=g;x.fillRect(0,0,W,H);
  var target=Math.max(0,(blocks.length-9)*BH);camT=target;cam+=(camT-cam)*.12;
  function Y(i){return H-70-i*BH+cam}
@@ -67,5 +68,6 @@ if(test)Object.defineProperty(window,'__ts',{get:function(){return{setX:function
 reset();draw();
 })();
 </script>
+<script src="/leaderboard-config.js"></script><script src="/leaderboard.js"></script><script>if(window.DCBoard)DCBoard.mount(document.getElementById("board"),"tower-stack")</script>
 <script src="/tracking.js"></script>
 </body></html>
