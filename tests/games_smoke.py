@@ -30,6 +30,10 @@ with sync_playwright() as p:
         pg.goto(B+'/games/daily-cipher/?seed=t2'); pg.keyboard.press('1'); pg.keyboard.press('2'); pg.keyboard.press('Backspace'); pg.keyboard.press('3')
         pg.keyboard.press('Enter'); check(f'{vn} cipher keyboard + incomplete-guess guard','Pick 4' in pg.inner_text('#status'))
         pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 4 other games',pg.locator('.dc-global a[href^="/games/"]').count()==4)
+    hp=b.new_context(viewport={'width':390,'height':844}).new_page(); hp.goto(B+'/')
+    check('home: 5 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==5)
+    am=hp.locator('a[href*="amazon.in"]'); check('home: every Amazon link has tag vridhiink-21',am.count()>=15 and all('tag=vridhiink-21' in am.nth(i).get_attribute('href') for i in range(am.count())),am.count())
+    check('home: disclosure present','Amazon Associate' in hp.inner_text('body'))
     # Tower Stack: perfects, slice, game over, restart (test mode freezes the slider)
     for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
         pg=b.new_context(viewport=vp,has_touch=touch).new_page(); pg.goto(B+'/games/tower-stack/?test=1')
