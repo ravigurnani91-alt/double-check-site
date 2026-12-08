@@ -8,6 +8,7 @@
 - [Rooftop Rush](https://www.doublecheck.blog/games/rooftop-rush/): Endless runner. Jump across rooftops and dodge hazards.
 - [Neon Drift](https://www.doublecheck.blog/games/neon-drift/): Arcade driving. Thread through traffic and push your distance.
 - [Gravity Lab](https://www.doublecheck.blog/games/gravity-lab/): Logic puzzle. Reach the portal in fewer moves.
+- [Daily Cipher](https://www.doublecheck.blog/games/daily-cipher/): Daily code-breaking puzzle. Crack a 4-symbol code in 8 guesses.
 Community chat, friends, rankings and social discovery are planned and are not live.
 
 ## Case files
