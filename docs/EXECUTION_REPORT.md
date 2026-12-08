@@ -1,12 +1,17 @@
 # DoubleCheck execution report
 Last updated: 2026-12-08. Every result below was observed in a local headless-Chromium run unless marked otherwise.
 
-## Completed (branch `fix/mobile-seo-foundation`, not yet merged)
+## Completed (not yet merged; apply Branch 1 patch first, then the Daily Cipher patch)
+- Daily Cipher (game #4): seeded daily 4-symbol code-breaker, 8 guesses, keyboard and touch input, local streak, shareable result, `?seed=` challenge links, practice restart, links to the 3 other games. Added to homepage, sitemap, llms.txt and the other games' "try another" nav.
+- `tests/games_smoke.py`: automated Playwright suite (overflow on 5 pages x 2 viewports, JS errors, Daily Cipher win/lose/restart/keyboard/links).
+
+### Branch 1 items
 - Gravity Lab: fixed mobile horizontal overflow (page width 500px -> 390px at a 390px viewport; 7-column grid now `minmax(0,1fr)`, cell padding reset).
 - Game pages: added meta description, canonical URL, Open Graph tags and `VideoGame` JSON-LD (parses as valid JSON; no ratings or reviews).
 - `llms.txt`: added the three live games and a note that community features are not live.
 
 ## Verified
+- Full suite: ALL PASSED (22 checks) with both patches applied. On `main` alone it fails only the Gravity Lab mobile-overflow check, the known bug Branch 1 fixes.
 - Home and all 3 game pages: no horizontal overflow at 390px and 1280px.
 - Rooftop Rush start button clicks without a page error.
 - Only console error seen: the Google Analytics request, which my sandbox blocks (no network). GA4 itself is loaded from `tracking.js`.
@@ -21,8 +26,6 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - Analytics: real player counts require GA4 access; none are reported here.
 
 ## Next priorities
-1. Verify the Neon Drift / Gravity Lab start flow and add a Playwright smoke test.
-2. Build game #1 (Daily Cipher) on its own branch, tested before review.
-3. Add a game_start check and a unique-player metric definition.
-4. Build Fact or Fake, Tower Stack, Merge Orbit, Idle Forge, one branch each.
+1. Build Fact or Fake (needs owner sign-off on claim content), then Tower Stack, Merge Orbit, Idle Forge, one branch each.
+2. Extend tests to start flows of Neon Drift and Gravity Lab; define a unique-player metric.
 5. Affiliate audit: confirm tag `vridhiink-21` on every Amazon link.

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>Daily Cipher — DoubleCheck</title>
+<meta name="description" content="Free daily code-breaking puzzle in your browser: crack the 4-symbol cipher in 8 guesses, build a streak and challenge friends. No download needed.">
+<link rel="canonical" href="https://www.doublecheck.blog/games/daily-cipher/">
+<meta property="og:title" content="Daily Cipher — Play free on DoubleCheck"><meta property="og:description" content="Crack the 4-symbol cipher in 8 guesses. New puzzle every day."><meta property="og:type" content="website"><meta property="og:url" content="https://www.doublecheck.blog/games/daily-cipher/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Daily Cipher","description":"Free daily code-breaking puzzle in your browser: crack the 4-symbol cipher in 8 guesses.","url":"https://www.doublecheck.blog/games/daily-cipher/","genre":"Code-breaking puzzle","gamePlatform":"Web browser","playMode":"SinglePlayer","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"DoubleCheck","url":"https://www.doublecheck.blog/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}
+.wrap{width:min(520px,100%)}a{color:#c3ff66;text-decoration:none}.top{display:flex;justify-content:space-between;margin-bottom:14px}
+.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:18px}h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}p{margin:0 0 12px;color:#b8c4d8}
+.rows{display:grid;gap:8px;margin:14px 0}.row{display:grid;grid-template-columns:repeat(4,1fr) 74px;gap:8px;align-items:center}
+.slot{aspect-ratio:1;border-radius:12px;border:2px solid #40516c;display:grid;place-items:center;font-size:clamp(20px,6vw,28px);background:#16233a;min-width:0}
+.slot.cur{border-color:#c3ff66}.fb{font-size:14px;color:#c3ff66;text-align:center;white-space:nowrap}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.pal button,.act button{min-height:48px;border-radius:12px;border:1px solid #40516c;background:#16233a;color:#fff;font-size:22px;cursor:pointer;padding:0}
+.act{display:flex;gap:8px;margin-top:10px}.act button{flex:1;font-size:15px;font-weight:700}#go{background:#c3ff66;color:#08111f;border-color:#c3ff66}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}#status{min-height:24px;margin:10px 0 0;font-weight:600}
+.stats{color:#9cabc1;font-size:14px;margin-top:8px}.end{display:none;margin-top:12px}.end.on{display:block}
+.dc-global{margin:18px 0;padding:15px 18px;border:1px solid #34445e;border-radius:16px;background:#101a2b;font:14px system-ui}.dc-global .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dc-global .links a{padding:8px 11px;border:1px solid #40516c;border-radius:9px}.dc-global small{color:#9cabc1}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK ARCADE</a><strong>DC / PLAY</strong></div>
+<section class="panel"><h1>Daily Cipher</h1>
+<p>Crack the 4-symbol code in 8 guesses. ✓ = right symbol, right spot. ○ = right symbol, wrong spot. Symbols can repeat.</p>
+<div class="rows" id="rows" aria-label="Guess board"></div>
+<div class="pal" id="pal" role="group" aria-label="Symbols"></div>
+<div class="act"><button id="del" type="button">⌫ Delete</button><button id="go" type="button">Submit</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="end" id="end"><div class="act"><button id="share" type="button">Copy result</button><button id="again" type="button">New practice code</button></div></div>
+<div class="stats" id="stats"></div>
+<p class="stats">Keyboard: 1–6 to pick, Backspace to delete, Enter to submit. Add <code>?seed=anything</code> to the address to challenge a friend with the same code.</p>
+</section>
+<nav class="dc-global" aria-label="DoubleCheck navigation"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>DOUBLECHECK</strong><a href="/">← Back to DoubleCheck home</a></div><small>TRY ANOTHER GAME</small>
+<div class="links"><a href="/games/rooftop-rush/">🏃 Rooftop Rush</a><a href="/games/neon-drift/">🏎️ Neon Drift</a><a href="/games/gravity-lab/">🪐 Gravity Lab</a></div></nav>
+</main>
+<script>
+(function(){
+var SYM=['●','▲','■','◆','★','✚'],COL=['#ff5d73','#ffd166','#4cc9f0','#c3ff66','#c77dff','#ff9f1c'],LEN=4,MAX=8;
+var params=new URLSearchParams(location.search),seed=params.get('seed'),daily=!seed,today=new Date().toISOString().slice(0,10);
+function rng(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ var a=(h^=h>>>16)>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mk(str){var r=rng(str),c=[];for(var i=0;i<LEN;i++)c.push(Math.floor(r()*SYM.length));return c}
+var secret=mk(daily?'dc-'+today:'seed-'+seed),guesses=[],cur=[],over=false,won=false,started=false,practice=0;
+var S='dc_cipher_v1',st;try{st=JSON.parse(localStorage.getItem(S))||{}}catch(e){st={}}
+function save(){try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}}
+function score(g,s){var ex=0,ga=[],sa=[],mis=0,cnt={};for(var i=0;i<LEN;i++){if(g[i]===s[i])ex++;else{ga.push(g[i]);sa.push(s[i])}}
+ sa.forEach(function(x){cnt[x]=(cnt[x]||0)+1});ga.forEach(function(x){if(cnt[x]>0){cnt[x]--;mis++}});return[ex,mis]}
+var $=function(id){return document.getElementById(id)},rowsEl=$('rows'),status=$('status');
+function paint(c){return'<span style="color:'+COL[c]+'">'+SYM[c]+'</span>'}
+function render(){var h='';for(var r=0;r<MAX;r++){var g=guesses[r],isCur=(r===guesses.length&&!over);h+='<div class="row">';
+ for(var i=0;i<LEN;i++){var v=g?g[i]:(isCur?cur[i]:undefined);h+='<div class="slot'+(isCur&&i===cur.length?' cur':'')+'">'+(v===undefined?'':paint(v))+'</div>'}
+ h+='<div class="fb">'+(g?(function(f){return f[0]+'✓ '+f[1]+'○'})(score(g,secret)):'')+'</div></div>'}
+ rowsEl.innerHTML=h;var left=daily?'':'';$('stats').textContent=daily?('Streak: '+(st.streak||0)+' · Played: '+(st.played||0)+' · Wins: '+(st.wins||0)):'Challenge mode (same code for anyone using this link).'}
+function say(t){status.textContent=t}
+function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'daily-cipher',source:'game_page'})}catch(e){}}
+function pick(n){if(over||cur.length>=LEN)return;begin();cur.push(n);render()}
+function del(){if(over)return;cur.pop();render()}
+function finish(w){over=true;won=w;$('end').className='end on';
+ say(w?'Cracked it in '+guesses.length+'/'+MAX+'! 🎉':'Out of guesses. The code was '+secret.map(function(c){return SYM[c]}).join(' ')+'.');
+ if(daily&&!st['done-'+today]){st['done-'+today]=1;st.played=(st.played||0)+1;if(w){st.wins=(st.wins||0)+1;st.streak=(st.lastWin===yesterday()?(st.streak||0):0)+1;st.lastWin=today}else st.streak=0;save()}render()}
+function yesterday(){var d=new Date(today);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function submit(){if(over)return;if(cur.length<LEN){say('Pick '+LEN+' symbols first.');return}
+ guesses.push(cur.slice());var f=score(cur,secret);cur=[];if(daily&&!practice){st['g-'+today]=guesses;save()}
+ if(f[0]===LEN)finish(true);else if(guesses.length>=MAX)finish(false);else{say((MAX-guesses.length)+' guesses left.');render()}if(over)render()}
+function shareText(){var l=guesses.map(function(g){var f=score(g,secret);return'🟩'.repeat(f[0])+'🟨'.repeat(f[1])+'⬛'.repeat(LEN-f[0]-f[1])}).join('\n');
+ return'DoubleCheck Daily Cipher '+(won?guesses.length:'X')+'/'+MAX+'\n'+l+'\nhttps://www.doublecheck.blog/games/daily-cipher/'+(daily?'':'?seed='+encodeURIComponent(seed))}
+$('pal').innerHTML=SYM.map(function(s,i){return'<button type="button" data-i="'+i+'" aria-label="Symbol '+(i+1)+'" style="color:'+COL[i]+'">'+s+'</button>'}).join('');
+$('pal').onclick=function(e){var b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+$('del').onclick=del;$('go').onclick=submit;
+$('share').onclick=function(){var t=shareText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('Result copied!')},function(){say(t)})};
+$('again').onclick=function(){practice++;daily=false;secret=mk('practice-'+Date.now()+'-'+practice);guesses=[];cur=[];over=false;won=false;$('end').className='end';say('New practice code. Good luck!');render()};
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-6]$/.test(e.key))pick(+e.key-1);else if(e.key==='Backspace')del();else if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON')submit()});
+if(daily&&st['g-'+today]){guesses=st['g-'+today];var l=guesses[guesses.length-1];if(score(l,secret)[0]===LEN)finish(true);else if(guesses.length>=MAX)finish(false)}
+render();if(seed)Object.defineProperty(window,'__dc',{get:function(){return{secret:secret.slice()}}});
+})();
+</script>
+<script src="/tracking.js"></script>
+</body></html>
