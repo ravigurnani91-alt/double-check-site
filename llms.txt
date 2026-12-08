@@ -1,6 +1,14 @@
-# Double Check
+# DoubleCheck
+
+> Free browser arcade (Rooftop Rush, Neon Drift, Gravity Lab) plus an independent skincare ingredient-verification archive at /beauty.html.
 
 > Independent ingredient-verification site for skincare and makeup. Each case file checks a product's marketing claim against its actual ingredient list and available evidence, then gives a verdict: VERIFIED, MIXED, or FLAGGED. Verdicts are never changed for payment.
+
+## Playable games (free, in-browser, no download)
+- [Rooftop Rush](https://www.doublecheck.blog/games/rooftop-rush/): Endless runner. Jump across rooftops and dodge hazards.
+- [Neon Drift](https://www.doublecheck.blog/games/neon-drift/): Arcade driving. Thread through traffic and push your distance.
+- [Gravity Lab](https://www.doublecheck.blog/games/gravity-lab/): Logic puzzle. Reach the portal in fewer moves.
+Community chat, friends, rankings and social discovery are planned and are not live.
 
 ## Case files
 - [Garnier Vitamin C + Face Serum](https://www.doublecheck.blog/post-garnier-vitamin-c.html): Serums · Brightening — VERIFIED*
