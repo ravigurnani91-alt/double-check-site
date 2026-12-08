@@ -9,6 +9,7 @@
 - [Neon Drift](https://www.doublecheck.blog/games/neon-drift/): Arcade driving. Thread through traffic and push your distance.
 - [Gravity Lab](https://www.doublecheck.blog/games/gravity-lab/): Logic puzzle. Reach the portal in fewer moves.
 - [Daily Cipher](https://www.doublecheck.blog/games/daily-cipher/): Daily code-breaking puzzle. Crack a 4-symbol code in 8 guesses.
+- [Tower Stack](https://www.doublecheck.blog/games/tower-stack/): One-button timing game. Stack blocks, land perfects, earn achievements and a daily mission.
 Community chat, friends, rankings and social discovery are planned and are not live.
 
 ## Case files
