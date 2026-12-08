@@ -10,7 +10,10 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - Game pages: added meta description, canonical URL, Open Graph tags and `VideoGame` JSON-LD (parses as valid JSON; no ratings or reviews).
 - `llms.txt`: added the three live games and a note that community features are not live.
 
+- Tower Stack (game #5): one-button timing stacker with sliding blocks that slice on overhang, perfect-streak width recovery, speed levels every 5 floors, 5 achievements, daily mission, saved best score. Homepage "5 GAMES LIVE", sitemap, llms.txt, nav links on all games.
+
 ## Verified
+- Tower Stack: 14 automated checks pass (perfects, slice, miss/game over, restart, keyboard, links, no overflow) on mobile and desktop viewports.
 - Full suite: ALL PASSED (22 checks) with both patches applied. On `main` alone it fails only the Gravity Lab mobile-overflow check, the known bug Branch 1 fixes.
 - Home and all 3 game pages: no horizontal overflow at 390px and 1280px.
 - Rooftop Rush start button clicks without a page error.
@@ -29,3 +32,11 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 1. Build Fact or Fake (needs owner sign-off on claim content), then Tower Stack, Merge Orbit, Idle Forge, one branch each.
 2. Extend tests to start flows of Neon Drift and Gravity Lab; define a unique-player metric.
 5. Affiliate audit: confirm tag `vridhiink-21` on every Amazon link.
+
+## GitHub Actions (claude.yml) failure, diagnosed 2026-12-08
+- Failing step: "Run Claude Code with Workload Identity Federation" (run 48038341156). Log text could not be downloaded from the assistant environment, so the exact error is NOT confirmed.
+- Not changed: workflow files, because the access token has no Workflows permission and CLAUDE.md forbids edits unless asked.
+- Needs owner: open the run, expand the failed step and share the error text.
+
+## Limits
+- Leaderboards, multiplayer, chat, profiles and referral tracking need a backend; none are built or live. Achievements, missions and streaks are stored in each player's browser only.

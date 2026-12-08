@@ -13,7 +13,7 @@ with sync_playwright() as p:
     for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
         pg=b.new_context(viewport=vp,has_touch=touch).new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
-        for path in ['/','/games/rooftop-rush/','/games/neon-drift/','/games/gravity-lab/','/games/daily-cipher/']:
+        for path in ['/','/games/rooftop-rush/','/games/neon-drift/','/games/gravity-lab/','/games/daily-cipher/','/games/tower-stack/']:
             pg.goto(B+path); pg.wait_for_timeout(300)
             check(f'{vn} {path} no overflow',pg.evaluate('document.documentElement.scrollWidth')<=vp['width'])
         check(f'{vn} no JS page errors',not errs,errs)
@@ -29,6 +29,16 @@ with sync_playwright() as p:
         check(f'{vn} cipher lose after 8 guesses','Out of guesses' in pg.inner_text('#status'),pg.inner_text('#status'))
         pg.goto(B+'/games/daily-cipher/?seed=t2'); pg.keyboard.press('1'); pg.keyboard.press('2'); pg.keyboard.press('Backspace'); pg.keyboard.press('3')
         pg.keyboard.press('Enter'); check(f'{vn} cipher keyboard + incomplete-guess guard','Pick 4' in pg.inner_text('#status'))
-        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 3 other games',pg.locator('.dc-global a[href^="/games/"]').count()==3)
+        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 4 other games',pg.locator('.dc-global a[href^="/games/"]').count()==4)
+    # Tower Stack: perfects, slice, game over, restart (test mode freezes the slider)
+    for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
+        pg=b.new_context(viewport=vp,has_touch=touch).new_page(); pg.goto(B+'/games/tower-stack/?test=1')
+        for _ in range(5): pg.evaluate('window.__ts.setX(85)'); pg.click('#drop')
+        s=pg.evaluate('window.__ts.state'); check(f'{vn} stack 5 perfects',s['score']==5 and s['combo']==5 and not s['over'],s)
+        pg.evaluate('window.__ts.setX(0)'); pg.click('#drop'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack slice narrows tower',s['score']==6 and s['w']<190 and s['combo']==0,s)
+        pg.evaluate('window.__ts.setX(300)'); pg.click('#drop'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack miss = game over',s['over'],s)
+        pg.click('#again'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack restart',s['score']==0 and not s['over'],s)
+        pg.keyboard.press('Space'); check(f'{vn} stack keyboard drop',pg.evaluate('window.__ts.state')['score']==1)
+        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 4 other games',pg.locator('.dc-global a[href^="/games/"]').count()==4)
     b.close()
 print('FAILED: '+', '.join(fails) if fails else 'ALL PASSED'); sys.exit(1 if fails else 0)

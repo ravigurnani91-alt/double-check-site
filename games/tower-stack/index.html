@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>Tower Stack — DoubleCheck</title>
+<meta name="description" content="Free one-button timing game in your browser: stack sliding blocks as high as you can, land perfects to keep your tower wide, earn achievements and a daily mission. No download needed.">
+<link rel="canonical" href="https://www.doublecheck.blog/games/tower-stack/">
+<meta property="og:title" content="Tower Stack — Play free on DoubleCheck"><meta property="og:description" content="Time your drop, keep the tower wide, climb the levels. One tap to play."><meta property="og:type" content="website"><meta property="og:url" content="https://www.doublecheck.blog/games/tower-stack/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Tower Stack","description":"Free one-button timing game in your browser: stack sliding blocks as high as you can.","url":"https://www.doublecheck.blog/games/tower-stack/","genre":"Timing arcade","gamePlatform":"Web browser","playMode":"SinglePlayer","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"DoubleCheck","url":"https://www.doublecheck.blog/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}
+.wrap{width:min(440px,100%)}a{color:#c3ff66;text-decoration:none}.top{display:flex;justify-content:space-between;margin-bottom:14px}
+.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:16px}h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}p{margin:0 0 10px;color:#b8c4d8}
+canvas{width:100%;aspect-ratio:9/13;border-radius:14px;background:#0b1424;display:block;touch-action:manipulation;cursor:pointer}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin:10px 0;gap:8px;flex-wrap:wrap}.hud span{color:#c3ff66}
+.act{display:flex;gap:8px;margin-top:10px}.act button{flex:1;min-height:52px;border-radius:12px;border:1px solid #40516c;background:#16233a;color:#fff;font-size:16px;font-weight:700;cursor:pointer}#drop{background:#c3ff66;color:#08111f;border-color:#c3ff66}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}#status{min-height:24px;margin:10px 0 0;font-weight:600}.small{color:#9cabc1;font-size:14px}
+.dc-global{margin:18px 0;padding:15px 18px;border:1px solid #34445e;border-radius:16px;background:#101a2b;font:14px system-ui}.dc-global .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dc-global .links a{padding:8px 11px;border:1px solid #40516c;border-radius:9px}.dc-global small{color:#9cabc1}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK ARCADE</a><strong>DC / PLAY</strong></div>
+<section class="panel"><h1>Tower Stack</h1>
+<p>Tap to drop the sliding block. Whatever hangs over gets sliced off, so the tower gets narrower. Land a <b>perfect</b> three times in a row to win width back.</p>
+<div class="hud"><div>Floors <span id="score">0</span></div><div>Level <span id="lvl">1</span></div><div>Best <span id="best">0</span></div><div>Combo <span id="combo">0</span></div></div>
+<canvas id="c" width="360" height="520" aria-label="Tower Stack game area. Tap or press Space to drop the block."></canvas>
+<div class="act"><button id="drop" type="button">DROP</button><button id="again" type="button">Restart</button></div>
+<div id="status" role="status" aria-live="polite">Tap DROP or press Space to start.</div>
+<p class="small" id="mission"></p><p class="small" id="ach"></p>
+<p class="small">Keyboard: Space or Enter to drop, R to restart.</p>
+</section>
+<nav class="dc-global" aria-label="DoubleCheck navigation"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>DOUBLECHECK</strong><a href="/">← Back to DoubleCheck home</a></div><small>TRY ANOTHER GAME</small>
+<div class="links"><a href="/games/rooftop-rush/">🏃 Rooftop Rush</a><a href="/games/neon-drift/">🏎️ Neon Drift</a><a href="/games/gravity-lab/">🪐 Gravity Lab</a><a href="/games/daily-cipher/">🔐 Daily Cipher</a></div></nav>
+</main>
+<script>
+(function(){
+var W=360,H=520,BH=24,BW=190,PERF=5,cv=document.getElementById('c'),x=cv.getContext('2d'),$=function(i){return document.getElementById(i)};
+var test=/[?&]test=1/.test(location.search),S='dc_stack_v1',st;try{st=JSON.parse(localStorage.getItem(S))||{}}catch(e){st={}}
+st.ach=st.ach||{};st.best=st.best||0;var today=new Date().toISOString().slice(0,10),target=10+(Math.floor(Date.parse(today)/864e5)%6);
+function save(){try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}}
+var ACH=[['first','First tower',function(g){return g.score>=1}],['ten','Skyscraper: 10 floors',function(g){return g.score>=10}],['twentyfive','Sky high: 25 floors',function(g){return g.score>=25}],['perf3','Perfect trio: 3 perfects in a row',function(g){return g.maxCombo>=3}],['perf6','Laser steady: 6 perfects in a row',function(g){return g.maxCombo>=6}]];
+var blocks,cur,falls,score,combo,maxCombo,over,run,started,cam,camT;
+function hue(i){return'hsl('+((i*23+200)%360)+',75%,58%)'}
+function speed(){return test?0:Math.min(7,2+Math.floor(score/5)*.7+score*.03)}
+function reset(){blocks=[{x:(W-BW)/2,w:BW}];score=0;combo=0;maxCombo=0;over=false;run=true;cam=0;camT=0;falls=[];newBlock();ui();$('status').textContent='Tap DROP or press Space.'}
+function newBlock(){var p=blocks[blocks.length-1];cur={x:0,w:p.w,d:1}}
+function level(){return 1+Math.floor(score/5)}
+function ui(){$('score').textContent=score;$('lvl').textContent=level();$('best').textContent=st.best;$('combo').textContent=combo;
+ $('mission').textContent='Daily mission: reach '+target+' floors '+(st['m-'+today]?'— DONE ✅':'('+Math.max(0,target-score)+' to go)');
+ var got=ACH.filter(function(a){return st.ach[a[0]]}).map(function(a){return a[1]});$('ach').textContent='Achievements: '+(got.length?got.join(' · '):'none yet')}
+function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'tower-stack',source:'game_page'})}catch(e){}}
+function drop(){if(over||!run)return;begin();var p=blocks[blocks.length-1],d=cur.x-p.x,nb;
+ if(Math.abs(d)<=PERF){combo++;maxCombo=Math.max(maxCombo,combo);var w=Math.min(BW,p.w+(combo>=3?8:0));nb={x:p.x-(w-p.w)/2,w:w};$('status').textContent=combo>=3?'PERFECT x'+combo+' — width restored!':'Perfect!'}
+ else{var l=Math.max(cur.x,p.x),r=Math.min(cur.x+cur.w,p.x+p.w);if(r-l<=0){falls.push({x:cur.x,w:cur.w,y:0,v:0,i:blocks.length});finish();return}
+  falls.push({x:d>0?r:cur.x,w:Math.abs(d),y:0,v:0,i:blocks.length});nb={x:l,w:r-l};combo=0;$('status').textContent='Sliced! Keep going.'}
+ blocks.push(nb);score++;if(score>st.best){st.best=score}
+ if(score>=target&&!st['m-'+today]){st['m-'+today]=1;$('status').textContent='Daily mission complete! 🎉'}
+ ACH.forEach(function(a){if(!st.ach[a[0]]&&a[2]({score:score,maxCombo:maxCombo}))st.ach[a[0]]=1});save();newBlock();ui()}
+function finish(){over=true;run=false;save();$('status').textContent='Game over: '+score+' floors. Best '+st.best+'. Tap Restart to try again.';ui()}
+function draw(){x.clearRect(0,0,W,H);var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1424');g.addColorStop(1,'#1b2f4f');x.fillStyle=g;x.fillRect(0,0,W,H);
+ var target=Math.max(0,(blocks.length-9)*BH);camT=target;cam+=(camT-cam)*.12;
+ function Y(i){return H-70-i*BH+cam}
+ blocks.forEach(function(b,i){x.fillStyle=hue(i);x.fillRect(b.x,Y(i),b.w,BH-2)});
+ if(!over){x.fillStyle=hue(blocks.length);x.fillRect(cur.x,Y(blocks.length),cur.w,BH-2)}
+ falls.forEach(function(f){f.v+=.6;f.y+=f.v;x.globalAlpha=.7;x.fillStyle=hue(f.i);x.fillRect(f.x,Y(f.i)+f.y,f.w,BH-2);x.globalAlpha=1});falls=falls.filter(function(f){return f.y<H});
+ if(run){cur.x+=cur.d*speed();if(cur.x+cur.w>W){cur.x=W-cur.w;cur.d=-1}if(cur.x<0){cur.x=0;cur.d=1}}
+ requestAnimationFrame(draw)}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();drop()});$('drop').onclick=drop;$('again').onclick=reset;
+addEventListener('keydown',function(e){if(e.code==='Space'||(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON')){e.preventDefault();drop()}else if(e.key==='r'||e.key==='R')reset()});
+if(test)Object.defineProperty(window,'__ts',{get:function(){return{setX:function(v){cur.x=v},state:{score:score,over:over,combo:combo,w:blocks[blocks.length-1].w}}}});
+reset();draw();
+})();
+</script>
+<script src="/tracking.js"></script>
+</body></html>
