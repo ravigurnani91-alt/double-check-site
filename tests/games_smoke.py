@@ -79,6 +79,15 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300); check('gravity lab saves best moves for a cleared level','L1 = 12' in pg.inner_text('#dc-best'),pg.inner_text('#dc-best'))
     pg.goto(B+'/profile/'); tx=pg.inner_text('#stats'); check('profile lists all three older games','Rooftop Rush best' in tx and 'Neon Drift best' in tx and 'Gravity Lab' in tx)
     check('older games: no JS errors',not pe,pe)
+    import glob,struct
+    root_pages=[f for f in glob.glob(root+'/*.html') if os.path.basename(f) not in ('index.html','privacy-policy.html')]
+    check('every archive page has exactly one DoubleCheck promo card',all(open(f).read().count('dc-promo -->')==1 for f in root_pages),len(root_pages))
+    def dims(p):
+        d=open(p,'rb').read(24); return struct.unpack('>II',d[16:24])
+    check('share images exist with right size',dims(root+'/assets/og-1200x630.png')==(1200,630) and all(dims(root+'/assets/og-'+g+'.png')==(1200,630) for g in ['rooftop-rush','neon-drift','gravity-lab','daily-cipher','tower-stack','fact-or-fake']))
+    check('home and games declare og:image + twitter card',all(('og:image"' in open(f).read() and 'summary_large_image' in open(f).read()) for f in [root+'/index.html']+glob.glob(root+'/games/*/index.html')))
+    pp=b.new_context(viewport={'width':390,'height':844}).new_page(); pp.goto(B+'/ingredient-checker.html'); check('promo card visible, links work, no overflow on a skincare page',pp.locator('aside.dc-promo a').count()==4 and pp.evaluate('document.documentElement.scrollWidth')<=390)
+    pp.locator('aside.dc-promo a').first.click(); pp.wait_for_timeout(300); check('promo link opens a game',('/games/fact-or-fake/' in pp.url) and 'utm_source=archive' in pp.url,pp.url)
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]
