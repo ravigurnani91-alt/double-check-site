@@ -63,6 +63,22 @@ with sync_playwright() as p:
     pp.on('dialog',lambda d:d.accept()); pp.click('#reset'); check('profile reset clears data','No data yet' in pp.inner_text('#stats'))
     hp=b.new_context(viewport={'width':390,'height':844}).new_page(); hp.goto(B+'/'); check('home footer links privacy, about, profile',all(hp.locator(f'footer a[href="{u}"]').count()==1 for u in ['/privacy-policy.html','/about.html','/profile/']))
     check('privacy policy mentions local storage','local storage' in open(root+'/privacy-policy.html').read())
+    # Older games now save progress (real play, mobile viewport)
+    og=b.new_context(viewport={'width':390,'height':844}); pg=og.new_page(); pe=[]; pg.on('pageerror',lambda e:pe.append(str(e)))
+    pg.goto(B+'/games/rooftop-rush/'); pg.click('#start')
+    try: pg.wait_for_function("document.getElementById('dc-best').textContent.includes('Your best')",timeout=15000); ok=True
+    except Exception: ok=False
+    check('rooftop saves best score after a run',ok,pg.inner_text('#dc-best'))
+    pg.goto(B+'/games/neon-drift/'); pg.click('#go')
+    try: pg.wait_for_function("document.getElementById('dc-best').textContent.includes('Your best')",timeout=45000); ok=True
+    except Exception: ok=False
+    check('neon drift saves best score after a crash',ok,pg.inner_text('#dc-best'))
+    pg.goto(B+'/games/gravity-lab/')
+    for _ in range(6): pg.keyboard.press('ArrowRight')
+    for _ in range(6): pg.keyboard.press('ArrowUp')
+    pg.wait_for_timeout(300); check('gravity lab saves best moves for a cleared level','L1 = 12' in pg.inner_text('#dc-best'),pg.inner_text('#dc-best'))
+    pg.goto(B+'/profile/'); tx=pg.inner_text('#stats'); check('profile lists all three older games','Rooftop Rush best' in tx and 'Neon Drift best' in tx and 'Gravity Lab' in tx)
+    check('older games: no JS errors',not pe,pe)
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]

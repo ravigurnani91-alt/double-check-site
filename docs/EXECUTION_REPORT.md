@@ -52,3 +52,8 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - Homepage footer now links About, Privacy & Terms, My profile and the skincare archive (privacy policy was not linked before). Privacy policy now mentions on-device game storage.
 - Gap found: Rooftop Rush, Neon Drift and Gravity Lab save no scores locally. Next: add best-score saving, then profile support.
 - Site also contains: skincare verification archive (beauty.html, ingredient-checker, ~20 product pages, makeup, find-your-match, partner-with-us) and the separate ONE AI: EARTH project in /one-ai/ (issue #1); neither was changed.
+
+## Update: older games now save progress (2026-12-09)
+- Rooftop Rush and Neon Drift save best score + plays; Gravity Lab saves best moves per level. Each page shows "Your best" under the game; /profile/ lists them; reset covers them. Shared module: /progress.js.
+- Verified by real play in headless Chromium (mobile viewport): Rooftop best 48, Neon best 44-67, Gravity L1 cleared in 12 moves; no JS errors; full suite ALL PASSED.
+- Still on-device only. Global leaderboards still need Supabase keys from the owner.
