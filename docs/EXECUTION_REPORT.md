@@ -40,3 +40,9 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 
 ## Limits
 - Leaderboards, multiplayer, chat, profiles and referral tracking need a backend; none are built or live. Achievements, missions and streaks are stored in each player's browser only.
+
+## Update: game #6 and leaderboard (2026-12-09)
+- Merged to main: PRs #5-#9 (Gravity Lab fix, SEO metadata, Daily Cipher, Tower Stack, challenge links + shop shortcuts, Supabase-ready leaderboard).
+- Fact or Fake (game #6): timed true/false, 28 well-established statements with explanations, 3 lives, streak multiplier, levels, 4 achievements, daily mission. 10 automated checks pass on mobile and desktop.
+- Leaderboard: built and tested against a mock; OFF until `leaderboard-config.js` has a Supabase URL + anon key. SQL untested on real Supabase.
+- Blockers: Supabase keys (owner), failed claude.yml run needs the log error text (owner), GA4 numbers (owner).
