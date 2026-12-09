@@ -63,3 +63,8 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - A "Need a break? Play free games" card on all 27 skincare/archive pages with UTM-tagged links (utm_source=archive, utm_medium=promo_card, utm_content=<page>) so GA4 can show how many players come from each page.
 - Media pack (outside repo): Instagram square, Story/Reels/WhatsApp status (safe-zone adjusted), X header, LinkedIn banner, 512 icon.
 - Not live: chat and community (needs Supabase keys from owner).
+
+## Update: moderated chat built, OFF until keys (2026-12-09)
+- /lobby/ (7 rooms), supabase/chat_schema.sql, switch `chatEnabled` in leaderboard-config.js (false). Safety: nickname only, links/emails/phone numbers blocked client + server, 200-char limit, rate limit + duplicate block, blocked-word table, Report (3 different reporters auto-hide), Block (per device), owner hide via SQL, messages rendered as text, read-only access to reports/blocked words.
+- Verified: schemas run on a real Postgres 16 and 28 safety checks pass as the public role (tests/sql_safety_test.py); browser tests against a mocked server pass (tests/games_smoke.py). Found and fixed two real bugs this way (chat guard could not read blocked words; scores table lacked a grant).
+- Not verified: real Supabase project, real traffic. Needs owner: create Supabase project, run both SQL files, send URL + anon key, and agree to moderate.

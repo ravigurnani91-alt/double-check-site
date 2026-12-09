@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>Live Lobby — DoubleCheck</title>
+<meta name="description" content="DoubleCheck Live Lobby: friendly, moderated chat rooms for players."><meta name="robots" content="noindex"><link rel="canonical" href="https://www.doublecheck.blog/lobby/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}.wrap{width:min(640px,100%)}a{color:#c3ff66;text-decoration:none}
+.top{display:flex;justify-content:space-between;margin-bottom:14px}.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:16px;margin-bottom:14px}h1{margin:0 0 6px;font-size:clamp(26px,6vw,36px)}p{margin:0 0 10px;color:#b8c4d8}.small{color:#9cabc1;font-size:14px}
+select,input,button{min-height:46px;border-radius:10px;border:1px solid #40516c;background:#16233a;color:#fff;font:inherit;padding:0 10px}button{font-weight:700;cursor:pointer}.go{background:#c3ff66;color:#08111f;border-color:#c3ff66}
+#list{height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}.m{padding:8px 10px;border-radius:10px;background:#16233a}.m b{color:#c3ff66}.m.me{background:#1d3358}.m .a{display:flex;gap:6px;margin-top:4px}.m .a button{min-height:32px;font-size:13px;padding:0 10px}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style></head><body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK HOME</a><strong>DC / LOBBY</strong></div>
+<section class="panel" id="off"><h1>Live Lobby</h1><p>Friendly, moderated chat rooms are opening soon. Play a game in the meantime.</p></section>
+<section class="panel" id="on" hidden><h1>Live Lobby</h1>
+<p class="small"><b>This chat is public.</b> Be kind. Never share your real name, school, location, phone number or social accounts. Links and email addresses are blocked. Use Report if something is wrong; messages reported by 3 players are hidden for review.</p>
+<label class="small" for="room">Room</label> <select id="room"><option value="lobby">Lobby</option><option value="rooftop-rush">Rooftop Rush</option><option value="neon-drift">Neon Drift</option><option value="gravity-lab">Gravity Lab</option><option value="daily-cipher">Daily Cipher</option><option value="tower-stack">Tower Stack</option><option value="fact-or-fake">Fact or Fake</option></select>
+<div id="nickrow" class="row" style="margin-top:10px"><input id="nick" maxlength="16" placeholder="Pick a nickname (3-16 letters/numbers)" autocomplete="off"><button id="savenick" type="button">Save</button></div>
+<div id="list" aria-live="polite"></div>
+<div class="row"><input id="body" maxlength="200" placeholder="Say something friendly..." autocomplete="off"><button id="send" class="go" type="button">Send</button></div>
+<p class="small" id="msg" role="status"></p></section>
+<p class="small"><a href="/profile/">My profile</a> · <a href="/privacy-policy.html">Privacy</a></p>
+</main>
+<script src="/leaderboard-config.js"></script>
+<script>
+(function(){var C=window.DC_CONFIG||{},U=(C.supabaseUrl||'').replace(/\/$/,''),on=!!(U&&C.anonKey&&C.chatEnabled);if(!on)return;
+var $=function(i){return document.getElementById(i)};$('off').hidden=true;$('on').hidden=false;
+function H(x){var h={apikey:C.anonKey,Authorization:'Bearer '+C.anonKey,'Content-Type':'application/json'};for(var k in x)h[k]=x[k];return h}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+var pid=ls('dc_pid');if(!pid){pid=crypto.randomUUID?crypto.randomUUID():'00000000-0000-4000-8000-'+String(Date.now()).padStart(12,'0');ls('dc_pid',pid)}
+var NICK=/^[A-Za-z0-9 _-]{3,16}$/,BAD=/(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|in|io|me|ly|xyz)\b|\S+@\S+\.\S+|\d{7,})/i,last=0,rows=[];
+function blocked(){try{return JSON.parse(ls('dc_blocked')||'[]')}catch(e){return[]}}
+function say(t){$('msg').textContent=t}
+function draw(){var l=$('list'),b=blocked();l.textContent='';rows.filter(function(r){return b.indexOf(r.player_id)<0}).forEach(function(r){var d=document.createElement('div');d.className='m'+(r.player_id===pid?' me':'');var n=document.createElement('b');n.textContent=r.nickname;d.appendChild(n);d.appendChild(document.createTextNode(': '+r.body));
+ if(r.player_id!==pid){var a=document.createElement('div');a.className='a';var rp=document.createElement('button');rp.type='button';rp.textContent='Report';rp.onclick=function(){report(r.id)};var bl=document.createElement('button');bl.type='button';bl.textContent='Block';bl.onclick=function(){var x=blocked();x.push(r.player_id);ls('dc_blocked',JSON.stringify(x));say('Blocked. You will not see messages from that player.');draw()};a.appendChild(rp);a.appendChild(bl);d.appendChild(a)}l.appendChild(d)});l.scrollTop=l.scrollHeight}
+function load(){if(document.visibilityState==='hidden')return;fetch(U+'/rest/v1/messages?room=eq.'+encodeURIComponent($('room').value)+'&select=id,nickname,body,player_id&order=created_at.desc&limit=50',{headers:H()}).then(function(r){return r.ok?r.json():[]}).then(function(a){rows=a.reverse();draw()}).catch(function(){})}
+function report(id){fetch(U+'/rest/v1/reports',{method:'POST',headers:H({Prefer:'return=minimal'}),body:JSON.stringify({message_id:id,reporter_id:pid})}).then(function(r){say(r.ok?'Reported. Thank you.':(r.status===409?'You already reported that message.':'Could not report right now.'))}).catch(function(){say('Could not report right now.')})}
+function send(){var n=ls('dc_nick'),t=$('body').value.trim();if(!NICK.test(n||'')){say('Save a nickname first (3-16 letters or numbers).');return}
+ if(!t){say('Type a message first.');return}if(BAD.test(t)){say('Links, email addresses and phone numbers are not allowed.');return}
+ if(Date.now()-last<3000){say('Slow down a little.');return}last=Date.now();
+ fetch(U+'/rest/v1/messages',{method:'POST',headers:H({Prefer:'return=minimal'}),body:JSON.stringify({room:$('room').value,nickname:n,body:t,player_id:pid})}).then(function(r){if(r.ok){$('body').value='';say('');load()}else say('Message not sent. Please keep it friendly and try again.')}).catch(function(){say('Message not sent.')})}
+$('nick').value=ls('dc_nick')||'';$('savenick').onclick=function(){var v=$('nick').value.trim();if(!NICK.test(v)){say('Nickname: 3-16 letters, numbers, spaces, _ or -.');return}ls('dc_nick',v);say('Nickname saved.')};
+$('send').onclick=send;$('body').addEventListener('keydown',function(e){if(e.key==='Enter')send()});$('room').onchange=load;load();setInterval(load,4000);
+})();
+</script></body></html>

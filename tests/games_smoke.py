@@ -107,5 +107,28 @@ with sync_playwright() as p:
     pg.fill('#nick','Player One'); pg.click('#board .save')
     pg.evaluate('window.__ts.setX(85)'); pg.click('#drop'); pg.evaluate('window.__ts.setX(0)'); pg.click('#drop'); pg.evaluate('window.__ts.setX(300)'); pg.click('#drop'); pg.wait_for_timeout(400)
     check('score posted after game over',len(posts)==1 and posts[0]['game']=='tower-stack' and posts[0]['score']==2 and posts[0]['nickname']=='Player One' and 'player_id' in posts[0],posts)
+    # Lobby chat against a mocked Supabase
+    def lob(enabled):
+        c=b.new_context(viewport={'width':390,'height':844}); pg=c.new_page(); log={'get':[],'post':[]}
+        if enabled: pg.route('**/leaderboard-config.js',lambda r:r.fulfill(content_type='application/javascript',body='window.DC_CONFIG={supabaseUrl:"https://mock.supabase.co",anonKey:"anon",chatEnabled:true};'))
+        def h(r):
+            q=r.request
+            if q.method=='GET': log['get'].append(q.url); r.fulfill(status=200,content_type='application/json',body=J.dumps([{'id':2,'nickname':'Bad Guy','body':'hi','player_id':'bbbbbbbb-0000-4000-8000-000000000002'},{'id':1,'nickname':'Ace','body':'hello <img src=x onerror=alert(1)>','player_id':'aaaaaaaa-0000-4000-8000-000000000001'}]))
+            else: log['post'].append((q.url.split('/')[-1],J.loads(q.post_data))); r.fulfill(status=201,content_type='application/json',body='')
+        pg.route('https://mock.supabase.co/**',h); return pg,log
+    pg,log=lob(False); pg.goto(B+'/lobby/'); pg.wait_for_timeout(300); check('lobby disabled: shows opening-soon, no network',pg.is_visible('#off') and pg.is_hidden('#on') and not log['get'] and not log['post'])
+    pg,log=lob(True); pg.goto(B+'/lobby/'); pg.wait_for_timeout(500)
+    check('lobby enabled: lists messages, rendered as text (no HTML injection)',pg.is_visible('#on') and 'Ace' in pg.inner_text('#list') and pg.locator('#list img').count()==0)
+    pg.fill('#body','hello friends'); pg.click('#send'); check('lobby: refuses to send without a nickname','nickname first' in pg.inner_text('#msg') and not log['post'])
+    pg.fill('#nick','Tester One'); pg.click('#savenick'); pg.fill('#body','visit evil.com now'); pg.click('#send'); check('lobby: blocks links before sending','not allowed' in pg.inner_text('#msg') and not log['post'])
+    pg.fill('#body','call 9876543210'); pg.click('#send'); check('lobby: blocks phone numbers before sending','not allowed' in pg.inner_text('#msg') and not log['post'])
+    pg.fill('#body','hello friends'); pg.click('#send'); pg.wait_for_timeout(300); p=[x for x in log['post'] if x[0]=='messages']
+    check('lobby: posts a valid message with room, nickname and player id',len(p)==1 and p[0][1]['body']=='hello friends' and p[0][1]['room']=='lobby' and p[0][1]['nickname']=='Tester One' and 'player_id' in p[0][1],p)
+    pg.fill('#body','again quickly'); pg.click('#send'); check('lobby: client-side slow-down between messages','Slow down' in pg.inner_text('#msg'))
+    pg.locator('#list .m').nth(0).locator('button',has_text='Report').click(); pg.wait_for_timeout(300); r=[x for x in log['post'] if x[0]=='reports']
+    check('lobby: Report sends the message id',len(r)==1 and r[0][1]['message_id'] in (1,2),r)
+    n0=pg.locator('#list .m').count(); pg.locator('#list .m').nth(0).locator('button',has_text='Block').click(); check('lobby: Block hides that player',pg.locator('#list .m').count()==n0-1)
+    pg.reload(); pg.wait_for_timeout(500); check('lobby: block persists after reload',pg.locator('#list .m').count()==n0-1)
+    pg.select_option('#room','neon-drift'); pg.wait_for_timeout(300); check('lobby: switching room loads that room',any('room=eq.neon-drift' in u for u in log['get']))
     b.close()
 print('FAILED: '+', '.join(fails) if fails else 'ALL PASSED'); sys.exit(1 if fails else 0)

@@ -12,6 +12,7 @@ create index if not exists scores_game_score on public.scores (game, score desc)
 alter table public.scores enable row level security;
 create policy "read visible scores" on public.scores for select using (not hidden);
 create policy "insert valid scores" on public.scores for insert with check (hidden = false);
+grant select, insert on public.scores to anon;
 -- no update/delete policies: players cannot edit or remove rows
 create or replace function public.scores_rate_limit() returns trigger language plpgsql as $$
 begin
