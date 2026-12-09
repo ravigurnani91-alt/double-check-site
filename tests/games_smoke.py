@@ -13,7 +13,7 @@ with sync_playwright() as p:
     for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
         pg=b.new_context(viewport=vp,has_touch=touch).new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
-        for path in ['/','/games/rooftop-rush/','/games/neon-drift/','/games/gravity-lab/','/games/daily-cipher/','/games/tower-stack/']:
+        for path in ['/','/games/rooftop-rush/','/games/neon-drift/','/games/gravity-lab/','/games/daily-cipher/','/games/tower-stack/','/games/fact-or-fake/']:
             pg.goto(B+path); pg.wait_for_timeout(300)
             check(f'{vn} {path} no overflow',pg.evaluate('document.documentElement.scrollWidth')<=vp['width'])
         check(f'{vn} no JS page errors',not errs,errs)
@@ -29,9 +29,9 @@ with sync_playwright() as p:
         check(f'{vn} cipher lose after 8 guesses','Out of guesses' in pg.inner_text('#status'),pg.inner_text('#status'))
         pg.goto(B+'/games/daily-cipher/?seed=t2'); pg.keyboard.press('1'); pg.keyboard.press('2'); pg.keyboard.press('Backspace'); pg.keyboard.press('3')
         pg.keyboard.press('Enter'); check(f'{vn} cipher keyboard + incomplete-guess guard','Pick 4' in pg.inner_text('#status'))
-        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 4 other games',pg.locator('.dc-global a[href^="/games/"]').count()==4)
+        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 5 other games',pg.locator('.dc-global a[href^="/games/"]').count()==5)
     hp=b.new_context(viewport={'width':390,'height':844}).new_page(); hp.goto(B+'/')
-    check('home: 5 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==5)
+    check('home: 6 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==6)
     am=hp.locator('a[href*="amazon.in"]'); check('home: every Amazon link has tag vridhiink-21',am.count()>=15 and all('tag=vridhiink-21' in am.nth(i).get_attribute('href') for i in range(am.count())),am.count())
     check('home: disclosure present','Amazon Associate' in hp.inner_text('body'))
     # Tower Stack: perfects, slice, game over, restart (test mode freezes the slider)
@@ -43,7 +43,19 @@ with sync_playwright() as p:
         pg.evaluate('window.__ts.setX(300)'); pg.click('#drop'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack miss = game over',s['over'],s)
         pg.click('#again'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack restart',s['score']==0 and not s['over'],s)
         pg.keyboard.press('Space'); check(f'{vn} stack keyboard drop',pg.evaluate('window.__ts.state')['score']==1)
-        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 4 other games',pg.locator('.dc-global a[href^="/games/"]').count()==4)
+        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 5 other games',pg.locator('.dc-global a[href^="/games/"]').count()==5)
+    for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
+        pg=b.new_context(viewport=vp,has_touch=touch).new_page(); pg.goto(B+'/games/fact-or-fake/?test=1'); pg.click('#t')
+        for _ in range(3):
+            a=pg.evaluate('window.__fof.answer'); pg.click('#t' if a==1 else '#f'); pg.click('#next')
+        s=pg.evaluate('window.__fof.state'); check(f'{vn} fof 3 correct = streak 3, score>0',s['streak']==3 and s['score']>0 and s['lives']==3,s)
+        for i in range(3):
+            a=pg.evaluate('window.__fof.answer'); pg.click('#f' if a==1 else '#t')
+            if i<2: pg.click('#next')
+        s=pg.evaluate('window.__fof.state'); check(f'{vn} fof 3 wrong = game over, streak reset',s['over'] and s['lives']==0 and s['streak']==0,s)
+        check(f'{vn} fof explanation shown',len(pg.inner_text('#fb'))>20)
+        pg.click('#again'); s=pg.evaluate('window.__fof.state'); check(f'{vn} fof restart',s['score']==0 and s['lives']==3 and not s['over'],s)
+        pg.click('#t'); a=pg.evaluate('window.__fof.answer'); pg.keyboard.press('t' if a==1 else 'f'); check(f'{vn} fof keyboard answer',pg.evaluate('window.__fof.state')['score']>0)
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]

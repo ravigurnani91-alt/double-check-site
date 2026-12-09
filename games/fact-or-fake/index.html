@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>Fact or Fake — DoubleCheck</title>
+<meta name="description" content="Free true-or-false game in your browser: spot the fact from the fake before the timer runs out, build a streak and learn the real answer after every card. No download needed.">
+<link rel="canonical" href="https://www.doublecheck.blog/games/fact-or-fake/">
+<meta property="og:title" content="Fact or Fake — Play free on DoubleCheck"><meta property="og:description" content="Fact or fake? Beat the timer, build a streak, learn something."><meta property="og:type" content="website"><meta property="og:url" content="https://www.doublecheck.blog/games/fact-or-fake/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Fact or Fake","description":"Free true-or-false trivia game in your browser with a timer, lives and streaks.","url":"https://www.doublecheck.blog/games/fact-or-fake/","genre":"Trivia","gamePlatform":"Web browser","playMode":"SinglePlayer","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"DoubleCheck","url":"https://www.doublecheck.blog/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}
+.wrap{width:min(480px,100%)}a{color:#c3ff66;text-decoration:none}.top{display:flex;justify-content:space-between;margin-bottom:14px}
+.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:16px}h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}p{margin:0 0 10px;color:#b8c4d8}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin:10px 0;gap:8px;flex-wrap:wrap}.hud span{color:#c3ff66}
+.bar{height:8px;border-radius:6px;background:#16233a;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#c3ff66;transform-origin:left}
+.card{margin:14px 0;padding:20px;border-radius:16px;background:#16233a;border:1px solid #40516c;font-size:clamp(18px,4.6vw,22px);line-height:1.4;min-height:130px;display:grid;align-items:center}
+.act{display:flex;gap:10px}.act button{flex:1;min-height:58px;border-radius:14px;border:1px solid #40516c;background:#16233a;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+#t{background:#1f6f43;border-color:#2fb36b}#f{background:#7a2438;border-color:#d64a69}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#fb{min-height:48px;margin:12px 0 6px;font-weight:600}#next,#again{width:100%;min-height:48px;border-radius:12px;border:1px solid #c3ff66;background:#c3ff66;color:#08111f;font-weight:800;font-size:16px;cursor:pointer;margin-top:6px}
+.small{color:#9cabc1;font-size:14px}
+.dc-global{margin:18px 0;padding:15px 18px;border:1px solid #34445e;border-radius:16px;background:#101a2b;font:14px system-ui}.dc-global .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dc-global .links a{padding:8px 11px;border:1px solid #40516c;border-radius:9px}.dc-global small{color:#9cabc1}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK ARCADE</a><strong>DC / PLAY</strong></div>
+<section class="panel"><h1>Fact or Fake</h1>
+<p>Read the card, then tap <b>FACT</b> or <b>FAKE</b> before time runs out. 3 lives. Streaks multiply your points.</p>
+<div class="hud"><div>Score <span id="score">0</span></div><div>Lives <span id="lives">❤️❤️❤️</span></div><div>Streak <span id="streak">0</span></div><div>Level <span id="lvl">1</span></div><div>Best <span id="best">0</span></div></div>
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+<div class="card" id="card" aria-live="polite">Tap FACT or FAKE to begin.</div>
+<div class="act"><button id="t" type="button">✅ FACT (T)</button><button id="f" type="button">❌ FAKE (F)</button></div>
+<div id="fb" role="status" aria-live="polite"></div>
+<button id="next" type="button" hidden>Next ▶ (Space)</button><button id="again" type="button" hidden>Play again (R)</button>
+<p class="small" id="mission"></p><p class="small" id="ach"></p>
+</section>
+<nav class="dc-global" aria-label="DoubleCheck navigation"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>DOUBLECHECK</strong><a href="/">← Back to DoubleCheck home</a></div><small>TRY ANOTHER GAME</small>
+<div class="links"><a href="/games/rooftop-rush/">🏃 Rooftop Rush</a><a href="/games/neon-drift/">🏎️ Neon Drift</a><a href="/games/gravity-lab/">🪐 Gravity Lab</a><a href="/games/daily-cipher/">🔐 Daily Cipher</a><a href="/games/tower-stack/">🏗️ Tower Stack</a></div></nav>
+</main>
+<script>
+(function(){
+var Q=[
+["Octopuses have three hearts.",1,"True: two pump blood through the gills, one serves the rest of the body."],
+["Venus is hotter than Mercury, even though Mercury is closer to the Sun.",1,"True: Venus's thick carbon dioxide atmosphere traps heat."],
+["A day on Venus is longer than a year on Venus.",1,"True: it spins once in about 243 Earth days but orbits the Sun in about 225."],
+["Bananas are botanically berries, but strawberries are not.",1,"True: botanically, a berry grows from a single flower ovary with seeds inside the flesh."],
+["Sound cannot travel through a vacuum.",1,"True: sound needs matter, such as air or water, to carry its vibrations."],
+["Water boils at a lower temperature at high altitude.",1,"True: lower air pressure means water reaches its boiling point sooner."],
+["Antarctica is classified as a desert.",1,"True: a desert is defined by very low precipitation, and Antarctica gets very little."],
+["Tomatoes are botanically fruits.",1,"True: they develop from a flower's ovary and contain seeds."],
+["The Pacific is the largest ocean on Earth.",1,"True: it covers more area than all of Earth's land combined."],
+["Dolphins are mammals.",1,"True: they breathe air, are warm-blooded and nurse their young."],
+["Light from the Sun takes about 8 minutes to reach Earth.",1,"True: about 8 minutes 20 seconds on average."],
+["A group of flamingos is called a flamboyance.",1,"True: that is the real collective noun."],
+["The Eiffel Tower is a little taller in summer than in winter.",1,"True: the iron expands in heat, adding roughly 15 cm."],
+["Lightning can strike the same place more than once.",1,"True: tall structures like the Empire State Building are hit many times a year."],
+["You can see the Great Wall of China from the Moon with the naked eye.",0,"Fake: it is far too narrow to be seen unaided from that distance."],
+["Spiders are insects.",0,"Fake: they are arachnids with eight legs and two body segments."],
+["Humans only use 10% of their brains.",0,"Fake: brain imaging shows activity across virtually the whole brain."],
+["Goldfish only have a three-second memory.",0,"Fake: they can remember things for months."],
+["Bats are blind.",0,"Fake: all bats can see, and many also use echolocation."],
+["Napoleon was unusually short for his time.",0,"Fake: he was about average height, roughly 5 ft 6 in to 5 ft 7 in."],
+["Different parts of the tongue taste only sweet, sour, salty or bitter.",0,"Fake: all taste qualities can be sensed across the tongue."],
+["Shaving makes hair grow back thicker.",0,"Fake: it only feels coarser because the cut tip is blunt."],
+["Blood inside your veins is blue until it touches air.",0,"Fake: blood is always red; veins just look blue through skin."],
+["Sharks have bones like other fish.",0,"Fake: their skeletons are made of cartilage."],
+["Penguins live naturally in the Arctic.",0,"Fake: wild penguins live mainly in the Southern Hemisphere; none live in the Arctic."],
+["Cracking your knuckles causes arthritis.",0,"Fake: studies have found no link between the two."],
+["Old windows are thicker at the bottom because glass slowly flows.",0,"Fake: glass is a solid; old glass was simply made unevenly."],
+["Diamonds form from compressed coal.",0,"Fake: most formed from carbon deep in the mantle, long before coal existed."],
+["Mount Everest is the highest mountain above sea level.",1,"True: about 8,849 metres above sea level."]];
+var $=function(i){return document.getElementById(i)},test=/[?&]test=1/.test(location.search),S='dc_fof_v1',st;
+try{st=JSON.parse(localStorage.getItem(S))||{}}catch(e){st={}}st.ach=st.ach||{};st.best=st.best||0;
+var today=new Date().toISOString().slice(0,10),mt=5+(Math.floor(Date.parse(today)/864e5)%4);
+function save(){try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}}
+var ACH=[['first','First correct call',function(g){return g.correct>=1}],['s5','Hot streak: 5 in a row',function(g){return g.maxStreak>=5}],['s10','On fire: 10 in a row',function(g){return g.maxStreak>=10}],['p200','200 points',function(g){return g.score>=200}]];
+var deck,cur,score,lives,streak,maxStreak,correct,over,answered,started,timer,tleft,total;
+function shuffle(a){a=a.slice();if(test)return a;for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function level(){return 1+Math.floor(correct/5)}function secs(){return Math.max(4,10-(level()-1)*1.2)}
+function ui(){$('score').textContent=score;$('lives').textContent=lives>0?'❤️'.repeat(lives):'—';$('streak').textContent=streak;$('lvl').textContent=level();$('best').textContent=st.best;
+ $('mission').textContent='Daily mission: get a streak of '+mt+' '+(st['m-'+today]?'— DONE ✅':'(best streak this run: '+maxStreak+')');
+ var g=ACH.filter(function(a){return st.ach[a[0]]}).map(function(a){return a[1]});$('ach').textContent='Achievements: '+(g.length?g.join(' · '):'none yet')}
+function reset(){deck=shuffle(Q);score=0;lives=3;streak=0;maxStreak=0;correct=0;over=false;answered=true;$('again').hidden=true;$('next').hidden=true;$('fb').textContent='';$('card').textContent='Tap FACT or FAKE to begin.';ui();started=started||false;first=true;$('t').disabled=$('f').disabled=false}
+var first=true;
+function next(){if(over)return;if(!deck.length)deck=shuffle(Q);cur=deck.shift();answered=false;$('card').textContent=cur[0];$('fb').textContent='';$('next').hidden=true;$('t').disabled=$('f').disabled=false;startTimer()}
+function startTimer(){clearInterval(timer);if(test){$('bar').style.transform='scaleX(1)';return}tleft=secs();var t0=Date.now(),T=tleft*1000;timer=setInterval(function(){var r=1-(Date.now()-t0)/T;$('bar').style.transform='scaleX('+Math.max(0,r)+')';if(r<=0){clearInterval(timer);answer(null)}},50)}
+function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'fact-or-fake',source:'game_page'})}catch(e){}}
+function answer(v){if(over)return;if(first){first=false;begin();next();return}if(answered)return;answered=true;clearInterval(timer);$('t').disabled=$('f').disabled=true;
+ var ok=(v===cur[1]);
+ if(ok){correct++;streak++;maxStreak=Math.max(maxStreak,streak);score+=10*Math.min(1+Math.floor(streak/3),5);$('fb').textContent=(streak>=3?'🔥 ':'✅ ')+'Correct! '+cur[2]}
+ else{lives--;streak=0;$('fb').textContent=(v===null?'⏱️ Time is up! ':'❌ Not quite. ')+cur[2]}
+ if(score>st.best)st.best=score;if(maxStreak>=mt&&!st['m-'+today]){st['m-'+today]=1;$('fb').textContent+=' 🎉 Daily mission complete!'}
+ ACH.forEach(function(a){if(!st.ach[a[0]]&&a[2]({correct:correct,maxStreak:maxStreak,score:score}))st.ach[a[0]]=1});save();ui();
+ if(lives<=0){over=true;$('fb').textContent+=' Game over: '+score+' points. Best '+st.best+'.';$('again').hidden=false}else $('next').hidden=false}
+$('t').onclick=function(){answer(1)};$('f').onclick=function(){answer(0)};$('next').onclick=next;$('again').onclick=reset;
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key.toLowerCase();if(k==='t')answer(1);else if(k==='f')answer(0);else if(k==='r'&&over)reset();else if((k===' '||k==='enter')&&!$('next').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();next()}});
+if(test)Object.defineProperty(window,'__fof',{get:function(){return{answer:cur?cur[1]:null,state:{score:score,lives:lives,streak:streak,over:over}}}});
+reset();
+})();
+</script>
+<script src="/tracking.js"></script>
+</body></html>
