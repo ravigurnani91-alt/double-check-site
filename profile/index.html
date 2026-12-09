@@ -24,14 +24,17 @@ function render(){var s=g('dc_stack_v1'),c=g('dc_cipher_v1'),f=g('dc_fof_v1'),ro
  if(s.best){any=true;rows.push(['🏗️ Tower Stack best',s.best+' floors'])}
  if(c.played){any=true;rows.push(['🔐 Daily Cipher',c.wins+' wins / '+c.played+' played · Streak: '+(c.streak||0)])}
  if(f.best){any=true;rows.push(['🧐 Fact or Fake best',f.best+' points'])}
+ var r=g('dc_rooftop_v1'),n=g('dc_neon_v1'),gl=g('dc_gravity_v1'),ln=Object.keys(gl.levels||{});
+ if(r.best){any=true;rows.push(['🏃 Rooftop Rush best',r.best])}
+ if(n.best){any=true;rows.push(['🏎️ Neon Drift best',n.best])}
+ if(ln.length){any=true;rows.push(['🪐 Gravity Lab',ln.length+' level(s) cleared · best moves '+ln.map(function(l){return 'L'+(+l+1)+'='+gl.levels[l]}).join(', ')])}
  Object.keys(s.ach||{}).forEach(function(k){if(AN[k])a.push(AN[k])});Object.keys(f.ach||{}).forEach(function(k){if(AF[k])a.push(AF[k])});
  var dm=[];if(s['m-'+today])dm.push('Tower Stack');if(f['m-'+today])dm.push('Fact or Fake');if(dm.length)rows.push(['✅ Daily missions today',dm.join(', ')]);
  var st=$('stats');st.innerHTML='<h2>My stats</h2>';
  if(!any){var p=document.createElement('p');p.className='small';p.textContent='No data yet. Play a game and your bests show up here.';st.appendChild(p)}
  rows.forEach(function(r){var d=document.createElement('div');d.className='row';var l=document.createElement('span');l.textContent=r[0];var b=document.createElement('b');b.textContent=r[1];d.appendChild(l);d.appendChild(b);st.appendChild(d)});
- var n=document.createElement('p');n.className='small';n.textContent='Rooftop Rush, Neon Drift and Gravity Lab do not save scores yet.';st.appendChild(n);
  $('ach').textContent=a.length?a.join(' · '):'None yet.';$('nick').value=localStorage.getItem('dc_nick')||''}
 $('save').onclick=function(){var v=$('nick').value.trim();if(!/^[A-Za-z0-9 _-]{3,16}$/.test(v)){$('msg').textContent='Nickname must be 3–16 letters, numbers, spaces, _ or -.';return}try{localStorage.setItem('dc_nick',v)}catch(e){}$('msg').textContent='Saved.'};
-$('reset').onclick=function(){if(!confirm('Delete all DoubleCheck progress stored in this browser?'))return;['dc_stack_v1','dc_cipher_v1','dc_fof_v1','dc_nick','dc_pid'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});$('msg').textContent='Progress cleared.';render()};
+$('reset').onclick=function(){if(!confirm('Delete all DoubleCheck progress stored in this browser?'))return;['dc_stack_v1','dc_cipher_v1','dc_fof_v1','dc_rooftop_v1','dc_neon_v1','dc_gravity_v1','dc_nick','dc_pid'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});$('msg').textContent='Progress cleared.';render()};
 render()})();
 </script></body></html>
