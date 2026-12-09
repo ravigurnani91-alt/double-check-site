@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>My Profile — DoubleCheck</title>
+<meta name="description" content="Your DoubleCheck player profile: best scores, streaks and achievements saved on this device."><meta name="robots" content="noindex"><link rel="canonical" href="https://www.doublecheck.blog/profile/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}.wrap{width:min(560px,100%)}a{color:#c3ff66;text-decoration:none}
+.top{display:flex;justify-content:space-between;margin-bottom:14px}.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:18px;margin-bottom:14px}h1{margin:0 0 6px;font-size:clamp(26px,6vw,38px)}h2{margin:0 0 8px;font-size:19px}p{margin:0 0 10px;color:#b8c4d8}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #243148}.row b{color:#c3ff66;text-align:right}.small{color:#9cabc1;font-size:14px}
+button{min-height:46px;border-radius:12px;border:1px solid #40516c;background:#16233a;color:#fff;font-weight:700;padding:0 16px;cursor:pointer}input{min-height:46px;border-radius:10px;border:1px solid #40516c;background:#16233a;color:#fff;padding:0 10px;width:100%;margin:6px 0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}.danger{border-color:#d64a69}
+</style></head><body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK HOME</a><strong>DC / PROFILE</strong></div>
+<section class="panel"><h1>My Profile</h1><p>Your progress is saved <b>on this device and browser only</b>. It is not uploaded anywhere, and clearing your browser data removes it.</p>
+<label class="small" for="nick">Public nickname (used only if a leaderboard is turned on). 3–16 letters or numbers. Never use your real name.</label>
+<input id="nick" maxlength="16" autocomplete="off"><button id="save" type="button">Save nickname</button><p class="small" id="msg"></p></section>
+<section class="panel" id="stats"><h2>My stats</h2></section>
+<section class="panel"><h2>My achievements</h2><p id="ach" class="small"></p></section>
+<section class="panel"><h2>Your data</h2><p class="small">Reset removes all DoubleCheck progress stored in this browser.</p><button id="reset" class="danger" type="button">Reset my progress</button></section>
+<p class="small">Play: <a href="/games/rooftop-rush/">Rooftop Rush</a> · <a href="/games/neon-drift/">Neon Drift</a> · <a href="/games/gravity-lab/">Gravity Lab</a> · <a href="/games/daily-cipher/">Daily Cipher</a> · <a href="/games/tower-stack/">Tower Stack</a> · <a href="/games/fact-or-fake/">Fact or Fake</a> · <a href="/privacy-policy.html">Privacy</a></p>
+</main><script>
+(function(){var $=function(i){return document.getElementById(i)};function g(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
+var AN={first:'First tower',ten:'Skyscraper: 10 floors',twentyfive:'Sky high: 25 floors',perf3:'Perfect trio',perf6:'Laser steady'},AF={first:'First correct call',s5:'Hot streak: 5 in a row',s10:'On fire: 10 in a row',p200:'200 points'};
+var today=new Date().toISOString().slice(0,10);
+function render(){var s=g('dc_stack_v1'),c=g('dc_cipher_v1'),f=g('dc_fof_v1'),rows=[],a=[],any=false;
+ if(s.best){any=true;rows.push(['🏗️ Tower Stack best',s.best+' floors'])}
+ if(c.played){any=true;rows.push(['🔐 Daily Cipher',c.wins+' wins / '+c.played+' played · Streak: '+(c.streak||0)])}
+ if(f.best){any=true;rows.push(['🧐 Fact or Fake best',f.best+' points'])}
+ Object.keys(s.ach||{}).forEach(function(k){if(AN[k])a.push(AN[k])});Object.keys(f.ach||{}).forEach(function(k){if(AF[k])a.push(AF[k])});
+ var dm=[];if(s['m-'+today])dm.push('Tower Stack');if(f['m-'+today])dm.push('Fact or Fake');if(dm.length)rows.push(['✅ Daily missions today',dm.join(', ')]);
+ var st=$('stats');st.innerHTML='<h2>My stats</h2>';
+ if(!any){var p=document.createElement('p');p.className='small';p.textContent='No data yet. Play a game and your bests show up here.';st.appendChild(p)}
+ rows.forEach(function(r){var d=document.createElement('div');d.className='row';var l=document.createElement('span');l.textContent=r[0];var b=document.createElement('b');b.textContent=r[1];d.appendChild(l);d.appendChild(b);st.appendChild(d)});
+ var n=document.createElement('p');n.className='small';n.textContent='Rooftop Rush, Neon Drift and Gravity Lab do not save scores yet.';st.appendChild(n);
+ $('ach').textContent=a.length?a.join(' · '):'None yet.';$('nick').value=localStorage.getItem('dc_nick')||''}
+$('save').onclick=function(){var v=$('nick').value.trim();if(!/^[A-Za-z0-9 _-]{3,16}$/.test(v)){$('msg').textContent='Nickname must be 3–16 letters, numbers, spaces, _ or -.';return}try{localStorage.setItem('dc_nick',v)}catch(e){}$('msg').textContent='Saved.'};
+$('reset').onclick=function(){if(!confirm('Delete all DoubleCheck progress stored in this browser?'))return;['dc_stack_v1','dc_cipher_v1','dc_fof_v1','dc_nick','dc_pid'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});$('msg').textContent='Progress cleared.';render()};
+render()})();
+</script></body></html>

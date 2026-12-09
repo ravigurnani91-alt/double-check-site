@@ -56,6 +56,13 @@ with sync_playwright() as p:
         check(f'{vn} fof explanation shown',len(pg.inner_text('#fb'))>20)
         pg.click('#again'); s=pg.evaluate('window.__fof.state'); check(f'{vn} fof restart',s['score']==0 and s['lives']==3 and not s['over'],s)
         pg.click('#t'); a=pg.evaluate('window.__fof.answer'); pg.keyboard.press('t' if a==1 else 'f'); check(f'{vn} fof keyboard answer',pg.evaluate('window.__fof.state')['score']>0)
+    c=b.new_context(viewport={'width':390,'height':844}); c.add_init_script("if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');localStorage.setItem('dc_stack_v1',JSON.stringify({best:12,ach:{first:1,ten:1}}));localStorage.setItem('dc_cipher_v1',JSON.stringify({played:3,wins:2,streak:2}));localStorage.setItem('dc_fof_v1',JSON.stringify({best:80,ach:{first:1}}));localStorage.setItem('dc_nick','Ravi Tester')}")
+    pp=c.new_page(); pp.goto(B+'/profile/'); tx=pp.inner_text('#stats')
+    check('profile shows seeded stats','12 floors' in tx and 'Streak: 2' in tx and '80 points' in tx,tx[:120]); check('profile shows nickname and achievements',pp.input_value('#nick')=='Ravi Tester' and 'Skyscraper' in pp.inner_text('#ach'))
+    check('profile no overflow',pp.evaluate('document.documentElement.scrollWidth')<=390)
+    pp.on('dialog',lambda d:d.accept()); pp.click('#reset'); check('profile reset clears data','No data yet' in pp.inner_text('#stats'))
+    hp=b.new_context(viewport={'width':390,'height':844}).new_page(); hp.goto(B+'/'); check('home footer links privacy, about, profile',all(hp.locator(f'footer a[href="{u}"]').count()==1 for u in ['/privacy-policy.html','/about.html','/profile/']))
+    check('privacy policy mentions local storage','local storage' in open(root+'/privacy-policy.html').read())
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]
