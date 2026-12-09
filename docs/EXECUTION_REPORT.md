@@ -46,3 +46,9 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - Fact or Fake (game #6): timed true/false, 28 well-established statements with explanations, 3 lives, streak multiplier, levels, 4 achievements, daily mission. 10 automated checks pass on mobile and desktop.
 - Leaderboard: built and tested against a mock; OFF until `leaderboard-config.js` has a Supabase URL + anon key. SQL untested on real Supabase.
 - Blockers: Supabase keys (owner), failed claude.yml run needs the log error text (owner), GA4 numbers (owner).
+
+## Update: profile, footer, privacy (2026-12-09)
+- Added /profile/ (on-device profile: nickname, bests, streaks, achievements, reset). Friends & Parties tile now says what is live (profile) and what is not (friends, parties).
+- Homepage footer now links About, Privacy & Terms, My profile and the skincare archive (privacy policy was not linked before). Privacy policy now mentions on-device game storage.
+- Gap found: Rooftop Rush, Neon Drift and Gravity Lab save no scores locally. Next: add best-score saving, then profile support.
+- Site also contains: skincare verification archive (beauty.html, ingredient-checker, ~20 product pages, makeup, find-your-match, partner-with-us) and the separate ONE AI: EARTH project in /one-ai/ (issue #1); neither was changed.
