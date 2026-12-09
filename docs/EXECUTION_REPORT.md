@@ -57,3 +57,9 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - Rooftop Rush and Neon Drift save best score + plays; Gravity Lab saves best moves per level. Each page shows "Your best" under the game; /profile/ lists them; reset covers them. Shared module: /progress.js.
 - Verified by real play in headless Chromium (mobile viewport): Rooftop best 48, Neon best 44-67, Gravity L1 cleared in 12 moves; no JS errors; full suite ALL PASSED.
 - Still on-device only. Global leaderboards still need Supabase keys from the owner.
+
+## Update: media assets and site-wide visitor pooling (2026-12-09)
+- Share images (1200x630) for the homepage and each of the 6 games + og:image/twitter:card meta, so every shared link renders a branded card on WhatsApp, X, LinkedIn, Facebook, Telegram, Slack.
+- A "Need a break? Play free games" card on all 27 skincare/archive pages with UTM-tagged links (utm_source=archive, utm_medium=promo_card, utm_content=<page>) so GA4 can show how many players come from each page.
+- Media pack (outside repo): Instagram square, Story/Reels/WhatsApp status (safe-zone adjusted), X header, LinkedIn banner, 512 icon.
+- Not live: chat and community (needs Supabase keys from owner).
