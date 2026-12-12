@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>Echo Grid — DoubleCheck</title>
+<meta name="description" content="Free memory game in your browser: watch the glowing pattern, repeat it, and survive the Mirror Rounds where you must tap the mirror image. No download needed.">
+<link rel="canonical" href="https://www.doublecheck.blog/games/echo-grid/">
+<meta property="og:title" content="Echo Grid — Play free on DoubleCheck"><meta property="og:description" content="Watch. Remember. Repeat. Every 4th round flips to a mirror."><meta property="og:type" content="website"><meta property="og:url" content="https://www.doublecheck.blog/games/echo-grid/">
+<meta property="og:image" content="https://www.doublecheck.blog/assets/og-echo-grid.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.doublecheck.blog/assets/og-echo-grid.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Echo Grid","description":"Free pattern-memory game in your browser with mirror rounds.","url":"https://www.doublecheck.blog/games/echo-grid/","genre":"Memory","gamePlatform":"Web browser","playMode":"SinglePlayer","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"DoubleCheck","url":"https://www.doublecheck.blog/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}
+.wrap{width:min(440px,100%)}a{color:#c3ff66;text-decoration:none}.top{display:flex;justify-content:space-between;margin-bottom:14px}
+.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:16px}h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}p{margin:0 0 10px;color:#b8c4d8}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin:10px 0;gap:8px;flex-wrap:wrap}.hud span{color:#c3ff66}
+#badge{min-height:26px;font-weight:700;margin:6px 0}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+#grid button{aspect-ratio:1;border-radius:16px;border:2px solid transparent;font-size:20px;font-weight:800;color:#08111f;opacity:.38;cursor:pointer;transition:opacity .08s,transform .08s;touch-action:manipulation}
+#grid button:not(:disabled){opacity:.85}#grid button.on{opacity:1;transform:scale(1.06);border-color:#fff;box-shadow:0 0 22px currentColor}#grid button:disabled{cursor:default}
+#start{width:100%;min-height:52px;border-radius:12px;border:1px solid #c3ff66;background:#c3ff66;color:#08111f;font-weight:800;font-size:16px;cursor:pointer;margin-top:6px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}#status{min-height:26px;margin:10px 0 0;font-weight:600}.small{color:#9cabc1;font-size:14px}
+.dc-global{margin:18px 0;padding:15px 18px;border:1px solid #34445e;border-radius:16px;background:#101a2b;font:14px system-ui}.dc-global .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dc-global .links a{padding:8px 11px;border:1px solid #40516c;border-radius:9px}.dc-global small{color:#9cabc1}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK ARCADE</a><strong>DC / PLAY</strong></div>
+<section class="panel"><h1>Echo Grid</h1>
+<p>Watch the tiles light up, then tap them in the same order. Each level adds one more. <b>Every 4th level is a Mirror Round:</b> tap the mirror image (left ↔ right). 3 lives.</p>
+<div class="hud"><div>Level <span id="lvl">0</span></div><div>Lives <span id="lives">❤️❤️❤️</span></div><div>Best <span id="best">0</span></div></div>
+<div id="badge" aria-live="polite"></div>
+<div id="grid" role="group" aria-label="Pattern grid"></div>
+<div id="status" role="status" aria-live="polite">Press Start.</div>
+<button id="start" type="button">Start</button>
+<p class="small" id="mission"></p><p class="small" id="ach"></p><p class="small">Keyboard: keys 1–9 tap the tiles (1 = top-left, 9 = bottom-right).</p>
+</section>
+<nav class="dc-global" aria-label="DoubleCheck navigation"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>DOUBLECHECK</strong><a href="/">← Back to DoubleCheck home</a></div><small>TRY ANOTHER GAME</small>
+<div class="links"><a href="/games/rooftop-rush/">🏃 Rooftop Rush</a><a href="/games/neon-drift/">🏎️ Neon Drift</a><a href="/games/gravity-lab/">🪐 Gravity Lab</a><a href="/games/daily-cipher/">🔐 Daily Cipher</a><a href="/games/tower-stack/">🏗️ Tower Stack</a><a href="/games/fact-or-fake/">🧐 Fact or Fake</a></div></nav>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},test=/[?&]test=1/.test(location.search),S='dc_echo_v1',st;
+try{st=JSON.parse(localStorage.getItem(S))||{}}catch(e){st={}}st.ach=st.ach||{};st.best=st.best||0;
+var today=new Date().toISOString().slice(0,10),target=5+(Math.floor(Date.parse(today)/864e5)%4);
+var COLS=['#ff7a8a','#ffb86b','#ffd166','#c3ff66','#6ee7a8','#8df7ee','#4cc9f0','#a78bfa','#f0abfc'];
+var ACH=[['first','First level cleared',function(g){return g.cleared>=1}],['l5','Level 5 reached',function(g){return g.cleared>=5}],['l10','Level 10 reached',function(g){return g.cleared>=10}],['mir','Mirror master: cleared a Mirror Round',function(g){return g.mirror}]];
+var seq=[],pos=0,level=0,cleared=0,lives=3,phase='idle',tok=0,mirror=false,started=false,tiles=[],gotMirror=false;
+function save(){try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}}
+function sleep(ms){return new Promise(function(r){setTimeout(r,test?5:ms)})}
+function mir(i){return Math.floor(i/3)*3+(2-i%3)}function isMir(l){return l>=4&&l%4===0}
+function ui(){$('lvl').textContent=level;$('lives').textContent=lives>0?'❤️'.repeat(lives):'—';$('best').textContent=st.best;
+ $('mission').textContent='Daily mission: clear '+target+' levels '+(st['m-'+today]?'— DONE ✅':'('+Math.max(0,target-cleared)+' to go)');
+ var g=ACH.filter(function(a){return st.ach[a[0]]}).map(function(a){return a[1]});$('ach').textContent='Achievements: '+(g.length?g.join(' · '):'none yet');
+ tiles.forEach(function(b){b.disabled=phase!=='input'})}
+function light(i,on){tiles[i].classList.toggle('on',on)}
+async function show(t){phase='show';mirror=isMir(level);$('badge').textContent=mirror?'🪞 MIRROR ROUND: tap the mirror image (left ↔ right)!':'';$('status').textContent='Watch…';ui();await sleep(500);
+ var d=Math.max(220,520-level*20);for(var i=0;i<seq.length;i++){if(t!==tok)return;light(seq[i],true);await sleep(d);light(seq[i],false);await sleep(180)}
+ if(t!==tok)return;phase='input';pos=0;$('status').textContent=mirror?'Your turn: MIRROR it!':'Your turn!';ui()}
+function addTile(){seq.push(test?(seq.length*4+1)%9:Math.floor(Math.random()*9))}
+function begin(){if(!started){started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'echo-grid',source:'game_page'})}catch(e){}}
+ seq=[];level=1;cleared=0;lives=3;gotMirror=false;addTile();$('start').hidden=true;show(++tok)}
+async function tap(i){if(phase!=='input')return;light(i,true);setTimeout(function(){light(i,false)},test?5:140);var want=mirror?mir(seq[pos]):seq[pos];
+ if(i===want){pos++;if(pos===seq.length){phase='done';cleared=level;if(mirror)gotMirror=true;if(cleared>st.best)st.best=cleared;
+   if(cleared>=target&&!st['m-'+today]){st['m-'+today]=1}
+   ACH.forEach(function(a){if(!st.ach[a[0]]&&a[2]({cleared:cleared,mirror:gotMirror}))st.ach[a[0]]=1});save();$('status').textContent='Level '+level+' cleared! ✨';ui();var t=++tok;await sleep(700);if(t!==tok)return;level++;addTile();show(t)}}
+ else{lives--;if(lives<=0){phase='over';$('status').textContent='Game over: you cleared '+cleared+' level'+(cleared===1?'':'s')+'. Best '+st.best+'.';$('badge').textContent='';$('start').textContent='Play again';$('start').hidden=false;ui()}
+  else{phase='show';$('status').textContent='Wrong tile! Watch again…';ui();var t2=++tok;await sleep(900);if(t2===tok)show(t2)}}}
+var g=$('grid');for(var i=0;i<9;i++){(function(i){var b=document.createElement('button');b.type='button';b.setAttribute('data-i',i);b.setAttribute('aria-label','Tile '+(i+1));b.style.background=COLS[i];b.style.color='#08111f';b.textContent=i+1;b.disabled=true;b.onclick=function(){tap(i)};g.appendChild(b);tiles.push(b)})(i)}
+$('start').onclick=begin;
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-9]$/.test(e.key))tap(+e.key-1);else if((e.key==='Enter'||e.key===' ')&&!$('start').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();begin()}});
+if(test)Object.defineProperty(window,'__eg',{get:function(){return{seq:seq.slice(),mirror:mirror,state:{phase:phase,level:level,lives:lives,cleared:cleared}}}});
+ui();
+})();
+</script>
+<script src="/tracking.js"></script>
+</body></html>

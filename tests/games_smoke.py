@@ -13,7 +13,7 @@ with sync_playwright() as p:
     for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
         pg=b.new_context(viewport=vp,has_touch=touch).new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
-        for path in ['/','/games/rooftop-rush/','/games/neon-drift/','/games/gravity-lab/','/games/daily-cipher/','/games/tower-stack/','/games/fact-or-fake/']:
+        for path in ['/','/games/rooftop-rush/','/games/neon-drift/','/games/gravity-lab/','/games/daily-cipher/','/games/tower-stack/','/games/fact-or-fake/','/games/echo-grid/']:
             pg.goto(B+path); pg.wait_for_timeout(300)
             check(f'{vn} {path} no overflow',pg.evaluate('document.documentElement.scrollWidth')<=vp['width'])
         check(f'{vn} no JS page errors',not errs,errs)
@@ -29,9 +29,9 @@ with sync_playwright() as p:
         check(f'{vn} cipher lose after 8 guesses','Out of guesses' in pg.inner_text('#status'),pg.inner_text('#status'))
         pg.goto(B+'/games/daily-cipher/?seed=t2'); pg.keyboard.press('1'); pg.keyboard.press('2'); pg.keyboard.press('Backspace'); pg.keyboard.press('3')
         pg.keyboard.press('Enter'); check(f'{vn} cipher keyboard + incomplete-guess guard','Pick 4' in pg.inner_text('#status'))
-        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 5 other games',pg.locator('.dc-global a[href^="/games/"]').count()==5)
+        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 6 other games',pg.locator('.dc-global a[href^="/games/"]').count()==6)
     hp=b.new_context(viewport={'width':390,'height':844}).new_page(); hp.goto(B+'/')
-    check('home: 6 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==6)
+    check('home: 7 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==7)
     am=hp.locator('a[href*="amazon.in"]'); check('home: every Amazon link has tag vridhiink-21',am.count()>=15 and all('tag=vridhiink-21' in am.nth(i).get_attribute('href') for i in range(am.count())),am.count())
     check('home: disclosure present','Amazon Associate' in hp.inner_text('body'))
     # Tower Stack: perfects, slice, game over, restart (test mode freezes the slider)
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         pg.evaluate('window.__ts.setX(300)'); pg.click('#drop'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack miss = game over',s['over'],s)
         pg.click('#again'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack restart',s['score']==0 and not s['over'],s)
         pg.keyboard.press('Space'); check(f'{vn} stack keyboard drop',pg.evaluate('window.__ts.state')['score']==1)
-        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 5 other games',pg.locator('.dc-global a[href^="/games/"]').count()==5)
+        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 6 other games',pg.locator('.dc-global a[href^="/games/"]').count()==6)
     for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
         pg=b.new_context(viewport=vp,has_touch=touch).new_page(); pg.goto(B+'/games/fact-or-fake/?test=1'); pg.click('#t')
         for _ in range(3):
@@ -88,6 +88,21 @@ with sync_playwright() as p:
     check('home and games declare og:image + twitter card',all(('og:image"' in open(f).read() and 'summary_large_image' in open(f).read()) for f in [root+'/index.html']+glob.glob(root+'/games/*/index.html')))
     pp=b.new_context(viewport={'width':390,'height':844}).new_page(); pp.goto(B+'/ingredient-checker.html'); check('promo card visible, links work, no overflow on a skincare page',pp.locator('aside.dc-promo a').count()==4 and pp.evaluate('document.documentElement.scrollWidth')<=390)
     pp.locator('aside.dc-promo a').first.click(); pp.wait_for_timeout(300); check('promo link opens a game',('/games/fact-or-fake/' in pp.url) and 'utm_source=archive' in pp.url,pp.url)
+    for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
+        pg=b.new_context(viewport={'width':vp['width'],'height':vp['height']},has_touch=touch).new_page(); pg.goto(B+'/games/echo-grid/?test=1'); pg.click('#start')
+        def wait_in(): pg.wait_for_function("window.__eg.state.phase==='input'",timeout=8000)
+        for L in range(1,5):
+            wait_in(); e=pg.evaluate('window.__eg'); order=[(s//3)*3+(2-s%3) if e['mirror'] else s for s in e['seq']]
+            check(f'{vn} echo level {L} mirror flag correct',e['mirror']==(L==4),e['state'])
+            for i in order: pg.click(f'#grid button[data-i="{i}"]')
+        wait_in(); s=pg.evaluate('window.__eg.state'); check(f'{vn} echo cleared 4 levels incl. a mirror round',s['cleared']==4 and s['level']==5,s)
+        st=pg.evaluate("JSON.parse(localStorage.getItem('dc_echo_v1'))"); check(f'{vn} echo saves best + mirror achievement',st['best']==4 and st['ach'].get('mir')==1,st)
+        e=pg.evaluate('window.__eg'); wrong=[i for i in range(9) if i!=(e['seq'][0] if not e['mirror'] else (e['seq'][0]//3)*3+(2-e['seq'][0]%3))][0]
+        pg.click(f'#grid button[data-i="{wrong}"]'); s=pg.evaluate('window.__eg.state'); check(f'{vn} echo wrong tile costs a life',s['lives']==2,s)
+        for _ in range(2):
+            wait_in(); e=pg.evaluate('window.__eg'); w=[i for i in range(9) if i!=(e['seq'][0] if not e['mirror'] else (e['seq'][0]//3)*3+(2-e['seq'][0]%3))][0]; pg.click(f'#grid button[data-i="{w}"]')
+        s=pg.evaluate('window.__eg.state'); check(f'{vn} echo game over after 3 lives',s['phase']=='over' and s['lives']==0,s)
+        pg.click('#start'); pg.wait_for_function("window.__eg.state.phase==='input'",timeout=8000); s=pg.evaluate('window.__eg.state'); check(f'{vn} echo restart',s['level']==1 and s['lives']==3,s)
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]

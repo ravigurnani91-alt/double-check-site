@@ -11,6 +11,7 @@
 - [Daily Cipher](https://www.doublecheck.blog/games/daily-cipher/): Daily code-breaking puzzle. Crack a 4-symbol code in 8 guesses.
 - [Tower Stack](https://www.doublecheck.blog/games/tower-stack/): One-button timing game. Stack blocks, land perfects, earn achievements and a daily mission.
 - [Fact or Fake](https://www.doublecheck.blog/games/fact-or-fake/): Timed true-or-false game. Call the fact from the fake, keep your streak, learn the real answer.
+- [Echo Grid](https://www.doublecheck.blog/games/echo-grid/): Memory game. Repeat the glowing pattern; every 4th level is a mirror round.
 Community chat, friends, rankings and social discovery are planned and are not live.
 
 ## Case files
