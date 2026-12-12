@@ -68,3 +68,8 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - /lobby/ (7 rooms), supabase/chat_schema.sql, switch `chatEnabled` in leaderboard-config.js (false). Safety: nickname only, links/emails/phone numbers blocked client + server, 200-char limit, rate limit + duplicate block, blocked-word table, Report (3 different reporters auto-hide), Block (per device), owner hide via SQL, messages rendered as text, read-only access to reports/blocked words.
 - Verified: schemas run on a real Postgres 16 and 28 safety checks pass as the public role (tests/sql_safety_test.py); browser tests against a mocked server pass (tests/games_smoke.py). Found and fixed two real bugs this way (chat guard could not read blocked words; scores table lacked a grant).
 - Not verified: real Supabase project, real traffic. Needs owner: create Supabase project, run both SQL files, send URL + anon key, and agree to moderate.
+
+## Update: game #7 Echo Grid (2026-12-09)
+- Echo Grid: memory game, pattern grows each level, every 4th level is a Mirror Round (tap the left-right mirror image), 3 lives, 4 achievements, daily mission, saved best, keyboard 1-9. Homepage card (7 GAMES LIVE) + WhatsApp challenge, nav links, sitemap, llms.txt, share image, profile row.
+- Verified: 18 new automated checks (levels, mirror flag, mirror taps, best + achievement saved, lives, game over, restart) on mobile and desktop viewports; full suite ALL PASSED; visual check on a phone-size screenshot.
+- Note: the social media pack (Instagram/Story/X/LinkedIn images) still says "6 games"; the site share image says 7.
