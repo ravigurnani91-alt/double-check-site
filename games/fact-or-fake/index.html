@@ -79,7 +79,7 @@ function reset(){deck=shuffle(Q);score=0;lives=3;streak=0;maxStreak=0;correct=0;
 var first=true;
 function next(){if(over)return;if(!deck.length)deck=shuffle(Q);cur=deck.shift();answered=false;$('card').textContent=cur[0];$('fb').textContent='';$('next').hidden=true;$('t').disabled=$('f').disabled=false;startTimer()}
 function startTimer(){clearInterval(timer);if(test){$('bar').style.transform='scaleX(1)';return}tleft=secs();var t0=Date.now(),T=tleft*1000;timer=setInterval(function(){var r=1-(Date.now()-t0)/T;$('bar').style.transform='scaleX('+Math.max(0,r)+')';if(r<=0){clearInterval(timer);answer(null)}},50)}
-function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'fact-or-fake',source:'game_page'})}catch(e){}}
+function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'fact-or-fake',launch_point:'game_page'})}catch(e){}}
 function answer(v){if(over)return;if(first){first=false;begin();next();return}if(answered)return;answered=true;clearInterval(timer);$('t').disabled=$('f').disabled=true;
  var ok=(v===cur[1]);
  if(ok){correct++;streak++;maxStreak=Math.max(maxStreak,streak);score+=10*Math.min(1+Math.floor(streak/3),5);$('fb').textContent=(streak>=3?'🔥 ':'✅ ')+'Correct! '+cur[2]}
