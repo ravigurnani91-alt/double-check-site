@@ -103,6 +103,9 @@ with sync_playwright() as p:
             wait_in(); e=pg.evaluate('window.__eg'); w=[i for i in range(9) if i!=(e['seq'][0] if not e['mirror'] else (e['seq'][0]//3)*3+(2-e['seq'][0]%3))][0]; pg.click(f'#grid button[data-i="{w}"]')
         s=pg.evaluate('window.__eg.state'); check(f'{vn} echo game over after 3 lives',s['phase']=='over' and s['lives']==0,s)
         pg.click('#start'); pg.wait_for_function("window.__eg.state.phase==='input'",timeout=8000); s=pg.evaluate('window.__eg.state'); check(f'{vn} echo restart',s['level']==1 and s['lives']==3,s)
+    import re as _re
+    srcs=[f for f in glob.glob(root+'/**/*.html',recursive=True) if _re.search(r"gtag\('event','game_start',\{[^}]*\bsource:",open(f).read())]
+    check('analytics events do not use the reserved "source" parameter',not srcs,srcs)
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]

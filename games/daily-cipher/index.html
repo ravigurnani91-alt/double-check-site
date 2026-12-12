@@ -51,7 +51,7 @@ function render(){var h='';for(var r=0;r<MAX;r++){var g=guesses[r],isCur=(r===gu
  h+='<div class="fb">'+(g?(function(f){return f[0]+'✓ '+f[1]+'○'})(score(g,secret)):'')+'</div></div>'}
  rowsEl.innerHTML=h;var left=daily?'':'';$('stats').textContent=daily?('Streak: '+(st.streak||0)+' · Played: '+(st.played||0)+' · Wins: '+(st.wins||0)):'Challenge mode (same code for anyone using this link).'}
 function say(t){status.textContent=t}
-function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'daily-cipher',source:'game_page'})}catch(e){}}
+function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'daily-cipher',launch_point:'game_page'})}catch(e){}}
 function pick(n){if(over||cur.length>=LEN)return;begin();cur.push(n);render()}
 function del(){if(over)return;cur.pop();render()}
 function finish(w){over=true;won=w;$('end').className='end on';

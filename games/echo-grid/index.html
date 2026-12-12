@@ -51,7 +51,7 @@ async function show(t){phase='show';mirror=isMir(level);$('badge').textContent=m
  var d=Math.max(220,520-level*20);for(var i=0;i<seq.length;i++){if(t!==tok)return;light(seq[i],true);await sleep(d);light(seq[i],false);await sleep(180)}
  if(t!==tok)return;phase='input';pos=0;$('status').textContent=mirror?'Your turn: MIRROR it!':'Your turn!';ui()}
 function addTile(){seq.push(test?(seq.length*4+1)%9:Math.floor(Math.random()*9))}
-function begin(){if(!started){started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'echo-grid',source:'game_page'})}catch(e){}}
+function begin(){if(!started){started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'echo-grid',launch_point:'game_page'})}catch(e){}}
  seq=[];level=1;cleared=0;lives=3;gotMirror=false;addTile();$('start').hidden=true;show(++tok)}
 async function tap(i){if(phase!=='input')return;light(i,true);setTimeout(function(){light(i,false)},test?5:140);var want=mirror?mir(seq[pos]):seq[pos];
  if(i===want){pos++;if(pos===seq.length){phase='done';cleared=level;if(mirror)gotMirror=true;if(cleared>st.best)st.best=cleared;

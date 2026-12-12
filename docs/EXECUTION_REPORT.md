@@ -73,3 +73,8 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - Echo Grid: memory game, pattern grows each level, every 4th level is a Mirror Round (tap the left-right mirror image), 3 lives, 4 achievements, daily mission, saved best, keyboard 1-9. Homepage card (7 GAMES LIVE) + WhatsApp challenge, nav links, sitemap, llms.txt, share image, profile row.
 - Verified: 18 new automated checks (levels, mirror flag, mirror taps, best + achievement saved, lives, game over, restart) on mobile and desktop viewports; full suite ALL PASSED; visual check on a phone-size screenshot.
 - Note: the social media pack (Instagram/Story/X/LinkedIn images) still says "6 games"; the site share image says 7.
+
+## Update: analytics baseline and fix (2026-12-09)
+- GA4 snapshot from owner (home screen): single-digit users; ~8 first-time users by first source: direct 5, google/organic 2, chatgpt.com/ai-assistant 1; sessions by source: direct 5, "game_page" 6, reddit.com referral 4, google organic 2, chatgpt 1, "direct_game_page" 1. 0 active users at time of capture. Key events: none configured. Gap to target: roughly 1-3 players/day vs 1,500.
+- Bug found: game_start/click events sent a parameter named `source` ("game_page", "direct_game_page", "homepage"). GA4 reads `source` as traffic source, so real acquisition data was mislabelled. Renamed to `launch_point` on all pages; a test now guards against reintroducing it.
+- Owner steps in GA4: Admin > Events > mark game_start as a key event; Admin > Custom definitions > create event-scoped dimension "launch_point" (optional).

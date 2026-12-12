@@ -45,7 +45,7 @@ function level(){return 1+Math.floor(score/5)}
 function ui(){$('score').textContent=score;$('lvl').textContent=level();$('best').textContent=st.best;$('combo').textContent=combo;
  $('mission').textContent='Daily mission: reach '+target+' floors '+(st['m-'+today]?'— DONE ✅':'('+Math.max(0,target-score)+' to go)');
  var got=ACH.filter(function(a){return st.ach[a[0]]}).map(function(a){return a[1]});$('ach').textContent='Achievements: '+(got.length?got.join(' · '):'none yet')}
-function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'tower-stack',source:'game_page'})}catch(e){}}
+function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'tower-stack',launch_point:'game_page'})}catch(e){}}
 function drop(){if(over||!run)return;begin();var p=blocks[blocks.length-1],d=cur.x-p.x,nb;
  if(Math.abs(d)<=PERF){combo++;maxCombo=Math.max(maxCombo,combo);var w=Math.min(BW,p.w+(combo>=3?8:0));nb={x:p.x-(w-p.w)/2,w:w};$('status').textContent=combo>=3?'PERFECT x'+combo+' — width restored!':'Perfect!'}
  else{var l=Math.max(cur.x,p.x),r=Math.min(cur.x+cur.w,p.x+p.w);if(r-l<=0){falls.push({x:cur.x,w:cur.w,y:0,v:0,i:blocks.length});finish();return}
