@@ -84,3 +84,9 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - Number Forge: merge 4 number tiles with + - x / to reach a target; integer-only moves; a built-in solver guarantees every puzzle is solvable and powers Hint; Undo; stars (3/2/1 by hints used); daily seeded puzzle + streak; practice puzzles; ?seed= challenge links; copyable result.
 - Verified: 16 new automated checks (mobile + desktop) incl. daily puzzle always solvable, undo, hint counted, wrong ending explained, solve = 3 stars saved; full suite ALL PASSED.
 - Home share image now says 8 games. Social media pack images still say 6.
+
+## Update: game #9 Color Clash (2026-12-19)
+- Color Clash: 45-second reflex game (Stroop-style). A colour word is printed in a different ink; tap the ink or the word per the on-screen rule; the rule flips every 8 correct answers; wrong tap = -3s; combo multiplier up to x4; daily seeded cards (same for everyone), ?seed= friend challenge, copyable result, 4 achievements, daily mission, saved best; keys 1-4.
+- Verified: 16 new automated checks (mobile + desktop): scoring/combo, penalty, rule flip, end of round + best saved, replay, keyboard; full suite ALL PASSED; visual check on a phone-size screenshot.
+- Home share image says 9. Social media pack images (Instagram/Story/X/LinkedIn) say 8 and need a refresh.
+- Accessibility note: "tap the ink" rounds are hard for people with colour-vision differences; page says so. A colour-safe mode (shapes/patterns) is a good next improvement.

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>Color Clash — DoubleCheck</title>
+<meta name="description" content="Free 45-second reflex game in your browser: a colour word is printed in a different ink. Tap the ink or the word, and keep up when the rule flips. Build combos and beat your best.">
+<link rel="canonical" href="https://www.doublecheck.blog/games/color-clash/">
+<meta property="og:title" content="Color Clash — Play free on DoubleCheck"><meta property="og:description" content="Ink or word? The rule flips every 8 answers. 45 seconds. How high can you score?"><meta property="og:type" content="website"><meta property="og:url" content="https://www.doublecheck.blog/games/color-clash/">
+<meta property="og:image" content="https://www.doublecheck.blog/assets/og-color-clash.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.doublecheck.blog/assets/og-color-clash.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Color Clash","description":"Free 45-second reflex game where you tap the ink colour or the word as the rule flips.","url":"https://www.doublecheck.blog/games/color-clash/","genre":"Reflex","gamePlatform":"Web browser","playMode":"SinglePlayer","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"DoubleCheck","url":"https://www.doublecheck.blog/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}
+.wrap{width:min(460px,100%)}a{color:#c3ff66;text-decoration:none}.top{display:flex;justify-content:space-between;margin-bottom:14px}
+.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:16px}h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}p{margin:0 0 10px;color:#b8c4d8}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin:10px 0;gap:8px;flex-wrap:wrap}.hud span{color:#c3ff66}
+.bar{height:8px;border-radius:6px;background:#16233a;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#c3ff66;transform-origin:left}
+#rule{margin:14px 0 6px;text-align:center;font-weight:900;letter-spacing:.06em;min-height:28px}#card{height:150px;display:grid;place-items:center;background:#16233a;border:1px solid #40516c;border-radius:16px;font-size:clamp(46px,14vw,70px);font-weight:900}
+#card.ok{border-color:#3ddc84}#card.miss{border-color:#ff5d73}
+#btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#btns button{min-height:64px;border-radius:14px;border:1px solid #40516c;background:#16233a;color:#fff;font-size:18px;font-weight:800;cursor:pointer;touch-action:manipulation}#btns button:disabled{opacity:.45}
+#start,#share{width:100%;min-height:52px;border-radius:12px;border:1px solid #c3ff66;background:#c3ff66;color:#08111f;font-weight:800;font-size:16px;cursor:pointer;margin-top:10px}#share{background:#16233a;color:#fff;border-color:#40516c}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}#status{min-height:26px;margin:10px 0 0;font-weight:600}.small{color:#9cabc1;font-size:14px}
+.dc-global{margin:18px 0;padding:15px 18px;border:1px solid #34445e;border-radius:16px;background:#101a2b;font:14px system-ui}.dc-global .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dc-global .links a{padding:8px 11px;border:1px solid #40516c;border-radius:9px}.dc-global small{color:#9cabc1}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK ARCADE</a><strong>DC / PLAY</strong></div>
+<section class="panel"><h1>Color Clash</h1>
+<p>A colour <b>word</b> is printed in a different <b>ink</b>. Follow the rule on screen. The rule <b>flips every 8 correct answers</b>. A wrong tap costs 3 seconds. You have 45 seconds.</p>
+<div class="hud"><div>Score <span id="score">0</span></div><div>Time <span id="time">45</span></div><div>Combo <span id="combo">x1</span></div><div>Best <span id="best">0</span></div></div>
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+<div id="rule" aria-live="polite">Press Start.</div>
+<div id="card" aria-live="polite">?</div>
+<div id="btns" role="group" aria-label="Colour answers"></div>
+<div id="status" role="status" aria-live="polite"></div>
+<button id="start" type="button">Start</button><button id="share" type="button" hidden>Copy result</button>
+<p class="small" id="mission"></p><p class="small" id="ach"></p>
+<p class="small">Keyboard: 1 Red · 2 Blue · 3 Green · 4 Yellow. Everyone gets the same cards each day. Add <code>?seed=anything</code> for a friend challenge. If colours are hard to tell apart for you, the "tap the word" rounds are easy and "tap the ink" rounds are tricky; that is normal.</p>
+</section>
+<nav class="dc-global" aria-label="DoubleCheck navigation"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>DOUBLECHECK</strong><a href="/">← Back to DoubleCheck home</a></div><small>TRY ANOTHER GAME</small>
+<div class="links"><a href="/games/rooftop-rush/">🏃 Rooftop Rush</a><a href="/games/neon-drift/">🏎️ Neon Drift</a><a href="/games/gravity-lab/">🪐 Gravity Lab</a><a href="/games/daily-cipher/">🔐 Daily Cipher</a><a href="/games/tower-stack/">🏗️ Tower Stack</a><a href="/games/fact-or-fake/">🧐 Fact or Fake</a><a href="/games/echo-grid/">🪞 Echo Grid</a><a href="/games/number-forge/">🧮 Number Forge</a></div></nav>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),test=q.get('test')==='1',DUR=(test&&q.get('time'))?+q.get('time'):45,S='dc_clash_v1',st;
+try{st=JSON.parse(localStorage.getItem(S))||{}}catch(e){st={}}st.ach=st.ach||{};st.best=st.best||0;
+var today=new Date().toISOString().slice(0,10),mt=150+(Math.floor(Date.parse(today)/864e5)%4)*30,daily=!q.get('seed');
+function rng(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}var a=(h^=h>>>16)>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var C=[['RED','#ff5d73'],['BLUE','#4c8dff'],['GREEN','#3ddc84'],['YELLOW','#ffd166']];
+var ACH=[['p100','100 points',function(g){return g.score>=100}],['p250','250 points',function(g){return g.score>=250}],['s10','Combo: 10 in a row',function(g){return g.maxStreak>=10}],['flip','Survived a rule flip',function(g){return g.correct>=9}]];
+var R,score,streak,maxStreak,correct,penalty,t0,running=false,over=false,card,left=DUR,timer,started=false;
+function save(){try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}}
+function rule(){return Math.floor(correct/8)%2===0?'ink':'word'}
+function mult(){return Math.min(1+Math.floor((streak-1)/5),4)}
+function ui(){$('score').textContent=score;$('time').textContent=Math.max(0,Math.ceil(left));$('combo').textContent='x'+(streak>0?mult():1);$('best').textContent=st.best;$('bar').style.transform='scaleX('+Math.max(0,left/DUR)+')';
+ $('mission').textContent='Daily mission: score '+mt+' '+(st['m-'+today]?'— DONE ✅':'');var g=ACH.filter(function(a){return st.ach[a[0]]}).map(function(a){return a[1]});$('ach').textContent='Achievements: '+(g.length?g.join(' · '):'none yet')}
+function newCard(){var w=Math.floor(R()*4),i;do{i=Math.floor(R()*4)}while(i===w);card={w:w,i:i,rule:rule()};var c=$('card');c.textContent=C[w][0];c.style.color=C[i][1];c.className='';
+ $('rule').textContent=card.rule==='ink'?'🎨 TAP THE INK COLOUR':'📖 TAP WHAT THE WORD SAYS'}
+function tick(){left=DUR-(Date.now()-t0)/1000-penalty;if(left<=0){left=0;end()}ui()}
+function begin(){if(!started){started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'color-clash',launch_point:'game_page'})}catch(e){}}
+ R=rng(daily?'cc-'+today:'cc-seed-'+q.get('seed'));if(over&&daily&&started&&window.__again){R=rng('cc-practice-'+Date.now())}
+ score=0;streak=0;maxStreak=0;correct=0;penalty=0;over=false;running=true;left=DUR;t0=Date.now();$('start').hidden=true;$('share').hidden=true;$('status').textContent='';Array.prototype.forEach.call($('btns').children,function(b){b.disabled=false});newCard();ui();clearInterval(timer);timer=setInterval(tick,100)}
+function answer(k){if(!running)return;var want=card.rule==='ink'?card.i:card.w,c=$('card');
+ if(k===want){correct++;streak++;maxStreak=Math.max(maxStreak,streak);score+=10*mult();c.className='ok';if(correct%8===0)$('status').textContent='🔁 RULE FLIP!';else $('status').textContent=''}
+ else{streak=0;penalty+=3;c.className='miss';$('status').textContent='Wrong! −3 seconds'}
+ left=DUR-(Date.now()-t0)/1000-penalty;if(left<=0){left=0;ui();end();return}newCard();ui()}
+function end(){if(over)return;running=false;over=true;clearInterval(timer);if(score>st.best)st.best=score;st.plays=(st.plays||0)+1;
+ if(score>=mt&&!st['m-'+today]){st['m-'+today]=1}ACH.forEach(function(a){if(!st.ach[a[0]]&&a[2]({score:score,maxStreak:maxStreak,correct:correct}))st.ach[a[0]]=1});save();
+ $('rule').textContent='Time!';$('status').textContent='Final score: '+score+' · Best: '+st.best+(st['m-'+today]&&score>=mt?' · Daily mission complete 🎉':'');$('start').textContent='Play again (new random cards)';$('start').hidden=false;$('share').hidden=false;Array.prototype.forEach.call($('btns').children,function(b){b.disabled=true});ui()}
+C.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=(i+1)+' '+c[0];b.disabled=true;b.setAttribute('aria-label',c[0]);b.onclick=function(){answer(i)};$('btns').appendChild(b)});
+$('start').onclick=function(){if(over){window.__again=1}begin()};
+$('share').onclick=function(){var t='DoubleCheck Color Clash '+(daily&&!window.__again?today+' ':'')+'\n🎨 '+score+' points · best streak '+maxStreak+'\nhttps://www.doublecheck.blog/games/color-clash/'+(q.get('seed')?'?seed='+encodeURIComponent(q.get('seed')):'');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('status').textContent='Result copied!'},function(){$('status').textContent=t})};
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-4]$/.test(e.key))answer(+e.key-1);else if((e.key==='Enter'||e.key===' ')&&!$('start').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('start').click()}});
+if(test)Object.defineProperty(window,'__cc',{get:function(){return{card:card?{w:card.w,i:card.i,rule:card.rule}:null,state:{score:score,streak:streak,correct:correct,over:over,left:left,penalty:penalty}}}});
+score=0;streak=0;correct=0;left=DUR;ui();
+})();
+</script>
+<script src="/tracking.js"></script>
+</body></html>
