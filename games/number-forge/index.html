@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>Number Forge — DoubleCheck</title>
+<meta name="description" content="Free daily number puzzle in your browser: merge four number tiles with plus, minus, times and divide to hit the target. Every puzzle is solvable. Earn stars and build a streak.">
+<link rel="canonical" href="https://www.doublecheck.blog/games/number-forge/">
+<meta property="og:title" content="Number Forge — Play free on DoubleCheck"><meta property="og:description" content="Merge the tiles. Hit the target. A new puzzle every day."><meta property="og:type" content="website"><meta property="og:url" content="https://www.doublecheck.blog/games/number-forge/">
+<meta property="og:image" content="https://www.doublecheck.blog/assets/og-number-forge.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.doublecheck.blog/assets/og-number-forge.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Number Forge","description":"Free daily number puzzle in your browser. Merge tiles to reach the target.","url":"https://www.doublecheck.blog/games/number-forge/","genre":"Number puzzle","gamePlatform":"Web browser","playMode":"SinglePlayer","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"DoubleCheck","url":"https://www.doublecheck.blog/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font:16px system-ui;padding:18px;display:grid;place-items:start center}
+.wrap{width:min(480px,100%)}a{color:#c3ff66;text-decoration:none}.top{display:flex;justify-content:space-between;margin-bottom:14px}
+.panel{background:#101a2b;border:1px solid #34445e;border-radius:20px;padding:16px}h1{margin:0 0 4px;font-size:clamp(26px,6vw,38px)}p{margin:0 0 10px;color:#b8c4d8}
+.target{text-align:center;margin:10px 0}.target b{display:block;font-size:56px;color:#c3ff66;line-height:1}.target span{color:#9cabc1;font-size:14px}
+#tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;min-height:70px}
+#tiles button{min-width:68px;height:68px;border-radius:16px;border:2px solid #40516c;background:#16233a;color:#fff;font-size:26px;font-weight:800;cursor:pointer;padding:0 10px}
+#tiles button.sel{border-color:#c3ff66;box-shadow:0 0 16px #c3ff6666}
+.ops{display:flex;gap:10px}.ops button,.act button{flex:1;min-height:52px;border-radius:12px;border:1px solid #40516c;background:#16233a;color:#fff;font-size:22px;font-weight:800;cursor:pointer}.ops button.sel{border-color:#c3ff66;background:#24351a}
+.act{display:flex;gap:8px;margin-top:10px}.act button{font-size:15px}#next{background:#c3ff66;color:#08111f;border-color:#c3ff66}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}#status{min-height:26px;margin:10px 0 0;font-weight:600}#log{color:#9cabc1;font-size:14px;min-height:20px}.small{color:#9cabc1;font-size:14px}
+.dc-global{margin:18px 0;padding:15px 18px;border:1px solid #34445e;border-radius:16px;background:#101a2b;font:14px system-ui}.dc-global .links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dc-global .links a{padding:8px 11px;border:1px solid #40516c;border-radius:9px}.dc-global small{color:#9cabc1}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="/">← DOUBLECHECK ARCADE</a><strong>DC / PLAY</strong></div>
+<section class="panel"><h1>Number Forge</h1>
+<p>Tap a tile, tap + − × ÷, then tap a second tile to merge them. Use <b>every</b> tile and finish on the target. Every puzzle can be solved.</p>
+<div class="target"><b id="target">–</b><span id="kind"></span></div>
+<div id="tiles" role="group" aria-label="Number tiles"></div>
+<div class="ops" role="group" aria-label="Operators"><button type="button" data-op="+" aria-label="plus">+</button><button type="button" data-op="−" aria-label="minus">−</button><button type="button" data-op="×" aria-label="times">×</button><button type="button" data-op="÷" aria-label="divide">÷</button></div>
+<div class="act"><button id="undo" type="button">↩ Undo (U)</button><button id="hint" type="button">💡 Hint (H)</button><button id="reset" type="button">Restart</button></div>
+<div id="status" role="status" aria-live="polite">Pick a tile to start.</div><div id="log"></div>
+<div class="act"><button id="next" type="button" hidden>Practice another ▶</button><button id="share" type="button" hidden>Copy result</button></div>
+<p class="small" id="stats"></p>
+<p class="small">Keyboard: 1–4 pick tiles, + − * / pick an operator, U undo, H hint. Add <code>?seed=anything</code> to challenge a friend with the same puzzle.</p>
+</section>
+<nav class="dc-global" aria-label="DoubleCheck navigation"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>DOUBLECHECK</strong><a href="/">← Back to DoubleCheck home</a></div><small>TRY ANOTHER GAME</small>
+<div class="links"><a href="/games/rooftop-rush/">🏃 Rooftop Rush</a><a href="/games/neon-drift/">🏎️ Neon Drift</a><a href="/games/gravity-lab/">🪐 Gravity Lab</a><a href="/games/daily-cipher/">🔐 Daily Cipher</a><a href="/games/tower-stack/">🏗️ Tower Stack</a><a href="/games/fact-or-fake/">🧐 Fact or Fake</a><a href="/games/echo-grid/">🪞 Echo Grid</a></div></nav>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),test=q.get('test')==='1',S='dc_forge_v1',st;
+try{st=JSON.parse(localStorage.getItem(S))||{}}catch(e){st={}}
+var today=new Date().toISOString().slice(0,10);function save(){try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}}
+function rng(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}var a=(h^=h>>>16)>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function solve(a,t){if(a.length===1)return a[0]===t?[]:null;
+ for(var i=0;i<a.length;i++)for(var j=0;j<a.length;j++){if(i===j)continue;var x=a[i],y=a[j],c=[];
+  if(i<j){c.push(['+',x+y]);c.push(['×',x*y])}if(x>y)c.push(['−',x-y]);if(y!==0&&x%y===0)c.push(['÷',x/y]);
+  for(var k=0;k<c.length;k++){var rest=a.filter(function(_,n){return n!==i&&n!==j});rest.push(c[k][1]);var r=solve(rest,t);if(r)return[{x:x,y:y,op:c[k][0]}].concat(r)}}
+ return null}
+function gen(seed){var r=rng(seed);for(var n=0;n<400;n++){var nums=[0,0,0,0].map(function(){return 1+Math.floor(r()*9)}),tg=10+Math.floor(r()*31);if(nums.indexOf(tg)<0&&solve(nums,tg))return{nums:nums,target:tg}}return{nums:[1,2,3,4],target:24}}
+var daily=false,pz,tiles,hist,hints,solved,started=false,selA=-1,selOp='',practice=0;
+var pm=q.get('puzzle');
+function pick(){if(pm){var p=pm.split(',').map(Number);pz={nums:p.slice(0,-1),target:p[p.length-1]};daily=false}
+ else if(q.get('seed')){pz=gen('seed-'+q.get('seed'));daily=false}else{pz=gen('nf-'+today);daily=true}}
+function stars(){return hints===0?3:hints===1?2:1}
+function stat(){$('stats').textContent=daily||true?('Solved: '+(st.solved||0)+' · Daily streak: '+(st.streak||0)+(st['d-'+today]?' · Today: '+'⭐'.repeat(st['d-'+today]):'')):''}
+function say(t){$('status').textContent=t}
+function begin(){if(started)return;started=true;try{if(typeof gtag==='function')gtag('event','game_start',{game_name:'number-forge',launch_point:'game_page'})}catch(e){}}
+function reset(){tiles=pz.nums.slice();hist=[];hints=0;solved=false;selA=-1;selOp='';$('target').textContent=pz.target;$('kind').textContent=daily?'Daily puzzle · '+today:(q.get('seed')?'Challenge puzzle':'Practice puzzle');$('next').hidden=$('share').hidden=true;$('log').textContent='';say('Pick a tile to start.');draw()}
+function draw(){var t=$('tiles');t.textContent='';tiles.forEach(function(v,i){var b=document.createElement('button');b.type='button';b.textContent=v;b.setAttribute('data-i',i);b.setAttribute('aria-label','Tile '+v);if(i===selA)b.className='sel';b.disabled=solved;b.onclick=function(){tapTile(i)};t.appendChild(b)});
+ Array.prototype.forEach.call(document.querySelectorAll('.ops button'),function(b){b.className=b.getAttribute('data-op')===selOp?'sel':''});stat()}
+function tapTile(i){if(solved)return;begin();if(selA<0){selA=i;say('Now pick an operator.');draw();return}if(i===selA){selA=-1;selOp='';say('Pick a tile to start.');draw();return}
+ if(!selOp){selA=i;say('Now pick an operator.');draw();return}merge(selA,selOp,i)}
+function tapOp(o){if(solved)return;if(selA<0){say('Pick a tile first.');return}selOp=o;say('Now pick the second tile.');draw()}
+function merge(a,op,b){var x=tiles[a],y=tiles[b],r;
+ if(op==='+')r=x+y;else if(op==='×')r=x*y;else if(op==='−'){if(x<=y){say('Subtraction cannot go below zero. Try the other order.');selOp='';draw();return}r=x-y}else{if(y===0||x%y!==0){say('Division must be exact. Try something else.');selOp='';draw();return}r=x/y}
+ hist.push({t:tiles.slice()});var lo=Math.min(a,b);tiles=tiles.filter(function(_,n){return n!==a&&n!==b});tiles.splice(lo,0,r);selA=-1;selOp='';$('log').textContent=x+' '+op+' '+y+' = '+r;
+ if(tiles.length===1){if(tiles[0]===pz.target)win();else{say('You ended on '+tiles[0]+'. Undo and try again.');draw()}}else{say('Keep going.');draw()}}
+function win(){solved=true;st.solved=(st.solved||0)+1;var s=stars();
+ if(daily&&!st['d-'+today]){st['d-'+today]=s;st.streak=(st.lastDay===yest()?(st.streak||0):0)+1;st.lastDay=today}save();say('Solved! '+'⭐'.repeat(s)+(hints?' ('+hints+' hint'+(hints>1?'s':'')+')':' No hints!'));$('next').hidden=$('share').hidden=false;draw()}
+function yest(){var d=new Date(today);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function undo(){if(solved||!hist.length)return;tiles=hist.pop().t;selA=-1;selOp='';say('Undone.');$('log').textContent='';draw()}
+function hint(){if(solved)return;begin();var h=solve(tiles,pz.target);if(!h){say('This position cannot reach the target. Press Undo.');return}if(!h.length)return;hints++;say('Hint: try '+h[0].x+' '+h[0].op+' '+h[0].y+'  (hints used: '+hints+')')}
+$('tiles').addEventListener('keydown',function(){});
+Array.prototype.forEach.call(document.querySelectorAll('.ops button'),function(b){b.onclick=function(){tapOp(b.getAttribute('data-op'))}});
+$('undo').onclick=undo;$('hint').onclick=hint;$('reset').onclick=function(){if(!solved)reset()};
+$('next').onclick=function(){practice++;daily=false;pz=gen('practice-'+Date.now()+'-'+practice);reset()};
+$('share').onclick=function(){var t='DoubleCheck Number Forge '+(daily?today:'')+'\n'+'⭐'.repeat(stars())+(hints?' ('+hints+' hint'+(hints>1?'s':'')+')':'')+'\nhttps://www.doublecheck.blog/games/number-forge/'+(q.get('seed')?'?seed='+encodeURIComponent(q.get('seed')):'');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('Result copied!')},function(){say(t)})};
+addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key;if(/^[1-9]$/.test(k)&&+k<=tiles.length)tapTile(+k-1);else if(k==='+')tapOp('+');else if(k==='-')tapOp('−');else if(k==='*')tapOp('×');else if(k==='/'){e.preventDefault();tapOp('÷')}else if(k==='u'||k==='U'||k==='Backspace')undo();else if(k==='h'||k==='H')hint()});
+if(test)Object.defineProperty(window,'__nf',{get:function(){return{tiles:tiles.slice(),target:pz.target,nums:pz.nums.slice(),solvable:!!solve(pz.nums,pz.target),hints:hints,solved:solved,daily:daily}}});
+pick();reset();
+})();
+</script>
+<script src="/tracking.js"></script>
+</body></html>
