@@ -29,9 +29,9 @@ with sync_playwright() as p:
         check(f'{vn} cipher lose after 8 guesses','Out of guesses' in pg.inner_text('#status'),pg.inner_text('#status'))
         pg.goto(B+'/games/daily-cipher/?seed=t2'); pg.keyboard.press('1'); pg.keyboard.press('2'); pg.keyboard.press('Backspace'); pg.keyboard.press('3')
         pg.keyboard.press('Enter'); check(f'{vn} cipher keyboard + incomplete-guess guard','Pick 4' in pg.inner_text('#status'))
-        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 6 other games',pg.locator('.dc-global a[href^="/games/"]').count()==6)
+        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 7 other games',pg.locator('.dc-global a[href^="/games/"]').count()==7)
     hp=b.new_context(viewport={'width':390,'height':844}).new_page(); hp.goto(B+'/')
-    check('home: 7 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==7)
+    check('home: 8 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==8)
     am=hp.locator('a[href*="amazon.in"]'); check('home: every Amazon link has tag vridhiink-21',am.count()>=15 and all('tag=vridhiink-21' in am.nth(i).get_attribute('href') for i in range(am.count())),am.count())
     check('home: disclosure present','Amazon Associate' in hp.inner_text('body'))
     # Tower Stack: perfects, slice, game over, restart (test mode freezes the slider)
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         pg.evaluate('window.__ts.setX(300)'); pg.click('#drop'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack miss = game over',s['over'],s)
         pg.click('#again'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack restart',s['score']==0 and not s['over'],s)
         pg.keyboard.press('Space'); check(f'{vn} stack keyboard drop',pg.evaluate('window.__ts.state')['score']==1)
-        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 6 other games',pg.locator('.dc-global a[href^="/games/"]').count()==6)
+        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 7 other games',pg.locator('.dc-global a[href^="/games/"]').count()==7)
     for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
         pg=b.new_context(viewport=vp,has_touch=touch).new_page(); pg.goto(B+'/games/fact-or-fake/?test=1'); pg.click('#t')
         for _ in range(3):
@@ -106,6 +106,18 @@ with sync_playwright() as p:
     import re as _re
     srcs=[f for f in glob.glob(root+'/**/*.html',recursive=True) if _re.search(r"gtag\('event','game_start',\{[^}]*\bsource:",open(f).read())]
     check('analytics events do not use the reserved "source" parameter',not srcs,srcs)
+    for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
+        pg=b.new_context(viewport=vp,has_touch=touch).new_page(); U=B+'/games/number-forge/?test=1&puzzle=1,2,3,4,24'
+        def M(a,op,c): pg.click(f'#tiles button[data-i="{a}"]'); pg.click(f'.ops button[data-op="{op}"]'); pg.click(f'#tiles button[data-i="{c}"]')
+        pg.goto(U); M(0,'−',1); check(f'{vn} forge: subtraction below zero refused','below zero' in pg.inner_text('#status') and len(pg.evaluate('window.__nf.tiles'))==4)
+        pg.click('.ops button[data-op="×"]'); pg.click('#tiles button[data-i="1"]'); check(f'{vn} forge: after a refused move the first tile stays selected, then merge works (1x2 -> 2)',pg.evaluate('window.__nf.tiles')==[2,3,4],pg.evaluate('window.__nf.tiles'))
+        pg.click('#undo'); check(f'{vn} forge: undo restores tiles',pg.evaluate('window.__nf.tiles')==[1,2,3,4])
+        pg.click('#hint'); check(f'{vn} forge: hint gives a step and is counted','Hint: try' in pg.inner_text('#status') and pg.evaluate('window.__nf.hints')==1,pg.inner_text('#status'))
+        pg.goto(U); M(0,'+',1); M(0,'+',1); M(0,'+',1); check(f'{vn} forge: wrong ending is explained','ended on 10' in pg.inner_text('#status') and not pg.evaluate('window.__nf.solved'),pg.inner_text('#status'))
+        pg.goto(U); M(0,'×',1); M(0,'×',1); M(0,'×',1); s=pg.evaluate('window.__nf')
+        check(f'{vn} forge: solving reaches target with 3 stars','Solved' in pg.inner_text('#status') and '⭐⭐⭐' in pg.inner_text('#status') and s['solved'],pg.inner_text('#status'))
+        st=pg.evaluate("JSON.parse(localStorage.getItem('dc_forge_v1'))"); check(f'{vn} forge: solved count saved',st.get('solved')==1,st)
+        pg.goto(B+'/games/number-forge/?test=1'); d=pg.evaluate('window.__nf'); check(f'{vn} forge: daily puzzle is always solvable',d['solvable'] and d['daily'] and d['target'] not in d['nums'],d)
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]

@@ -78,3 +78,9 @@ Last updated: 2026-12-08. Every result below was observed in a local headless-Ch
 - GA4 snapshot from owner (home screen): single-digit users; ~8 first-time users by first source: direct 5, google/organic 2, chatgpt.com/ai-assistant 1; sessions by source: direct 5, "game_page" 6, reddit.com referral 4, google organic 2, chatgpt 1, "direct_game_page" 1. 0 active users at time of capture. Key events: none configured. Gap to target: roughly 1-3 players/day vs 1,500.
 - Bug found: game_start/click events sent a parameter named `source` ("game_page", "direct_game_page", "homepage"). GA4 reads `source` as traffic source, so real acquisition data was mislabelled. Renamed to `launch_point` on all pages; a test now guards against reintroducing it.
 - Owner steps in GA4: Admin > Events > mark game_start as a key event; Admin > Custom definitions > create event-scoped dimension "launch_point" (optional).
+
+## Update: game #8 Number Forge (2026-12-09)
+- Why: market reports (CrazyGames-based, May 2026) say puzzle/hyper-casual dominates browser play and daily puzzles with shareable results top by users; we already had a daily code puzzle, so this adds a number puzzle with a different mechanic.
+- Number Forge: merge 4 number tiles with + - x / to reach a target; integer-only moves; a built-in solver guarantees every puzzle is solvable and powers Hint; Undo; stars (3/2/1 by hints used); daily seeded puzzle + streak; practice puzzles; ?seed= challenge links; copyable result.
+- Verified: 16 new automated checks (mobile + desktop) incl. daily puzzle always solvable, undo, hint counted, wrong ending explained, solve = 3 stars saved; full suite ALL PASSED.
+- Home share image now says 8 games. Social media pack images still say 6.
