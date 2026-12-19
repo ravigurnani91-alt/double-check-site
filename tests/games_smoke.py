@@ -29,9 +29,9 @@ with sync_playwright() as p:
         check(f'{vn} cipher lose after 8 guesses','Out of guesses' in pg.inner_text('#status'),pg.inner_text('#status'))
         pg.goto(B+'/games/daily-cipher/?seed=t2'); pg.keyboard.press('1'); pg.keyboard.press('2'); pg.keyboard.press('Backspace'); pg.keyboard.press('3')
         pg.keyboard.press('Enter'); check(f'{vn} cipher keyboard + incomplete-guess guard','Pick 4' in pg.inner_text('#status'))
-        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 7 other games',pg.locator('.dc-global a[href^="/games/"]').count()==7)
+        pg.goto(B+'/games/daily-cipher/'); check(f'{vn} cipher links to 8 other games',pg.locator('.dc-global a[href^="/games/"]').count()==8)
     hp=b.new_context(viewport={'width':390,'height':844}).new_page(); hp.goto(B+'/')
-    check('home: 8 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==8)
+    check('home: 9 challenge links',hp.locator('a[href^="https://wa.me/"]').count()==9)
     am=hp.locator('a[href*="amazon.in"]'); check('home: every Amazon link has tag vridhiink-21',am.count()>=15 and all('tag=vridhiink-21' in am.nth(i).get_attribute('href') for i in range(am.count())),am.count())
     check('home: disclosure present','Amazon Associate' in hp.inner_text('body'))
     # Tower Stack: perfects, slice, game over, restart (test mode freezes the slider)
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         pg.evaluate('window.__ts.setX(300)'); pg.click('#drop'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack miss = game over',s['over'],s)
         pg.click('#again'); s=pg.evaluate('window.__ts.state'); check(f'{vn} stack restart',s['score']==0 and not s['over'],s)
         pg.keyboard.press('Space'); check(f'{vn} stack keyboard drop',pg.evaluate('window.__ts.state')['score']==1)
-        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 7 other games',pg.locator('.dc-global a[href^="/games/"]').count()==7)
+        pg.goto(B+'/games/tower-stack/'); check(f'{vn} stack links to 8 other games',pg.locator('.dc-global a[href^="/games/"]').count()==8)
     for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
         pg=b.new_context(viewport=vp,has_touch=touch).new_page(); pg.goto(B+'/games/fact-or-fake/?test=1'); pg.click('#t')
         for _ in range(3):
@@ -118,6 +118,22 @@ with sync_playwright() as p:
         check(f'{vn} forge: solving reaches target with 3 stars','Solved' in pg.inner_text('#status') and '⭐⭐⭐' in pg.inner_text('#status') and s['solved'],pg.inner_text('#status'))
         st=pg.evaluate("JSON.parse(localStorage.getItem('dc_forge_v1'))"); check(f'{vn} forge: solved count saved',st.get('solved')==1,st)
         pg.goto(B+'/games/number-forge/?test=1'); d=pg.evaluate('window.__nf'); check(f'{vn} forge: daily puzzle is always solvable',d['solvable'] and d['daily'] and d['target'] not in d['nums'],d)
+    for vn,vp,touch in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':800},False)]:
+        pg=b.new_context(viewport=vp,has_touch=touch).new_page()
+        def want(): c=pg.evaluate('window.__cc.card'); return c['i'] if c['rule']=='ink' else c['w']
+        def good(): pg.click(f'#btns button:nth-child({want()+1})')
+        pg.goto(B+'/games/color-clash/?test=1&time=20'); pg.click('#start')
+        for _ in range(3): good()
+        s=pg.evaluate('window.__cc.state'); check(f'{vn} clash: 3 correct = 30 points, combo 3',s['score']==30 and s['streak']==3,s)
+        w=(want()+1)%4; pg.click(f'#btns button:nth-child({w+1})'); s=pg.evaluate('window.__cc.state'); check(f'{vn} clash: wrong answer resets combo and costs 3s',s['streak']==0 and s['penalty']==3 and 'Wrong' in pg.inner_text('#status'),s)
+        while pg.evaluate('window.__cc.state.correct')<8: good()
+        check(f'{vn} clash: rule flips to "word" after 8 correct',pg.evaluate('window.__cc.card.rule')=='word' and 'word' in pg.inner_text('#rule').lower(),pg.inner_text('#rule'))
+        good(); check(f'{vn} clash: the flipped rule is scored by the word',pg.evaluate('window.__cc.state.correct')==9)
+        pg.goto(B+'/games/color-clash/?test=1&time=2'); pg.click('#start'); good(); pg.wait_for_timeout(2600); s=pg.evaluate('window.__cc.state'); st=pg.evaluate("JSON.parse(localStorage.getItem('dc_clash_v1'))")
+        check(f'{vn} clash: round ends when time runs out and best is saved',s['over'] and st['best']==10 and st['plays']==1,[s,st])
+        check(f'{vn} clash: answers disabled and replay offered',pg.locator('#btns button:disabled').count()==4 and pg.is_visible('#start') and pg.is_visible('#share'))
+        pg.click('#start'); s=pg.evaluate('window.__cc.state'); check(f'{vn} clash: replay starts fresh',s['score']==0 and not s['over'] and s['correct']==0,s)
+        pg.keyboard.press(str(want()+1)); check(f'{vn} clash: keyboard answer works',pg.evaluate('window.__cc.state.score')==10)
     # Leaderboard (client logic against a mocked Supabase; SQL itself is NOT tested here)
     import json as J
     posts=[]
